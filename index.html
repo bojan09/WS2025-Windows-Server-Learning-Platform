@@ -1,298 +1,295 @@
 <!DOCTYPE html>
 <!--
   index.html — Home / Overview Page
-  ═══════════════════════════════════════════════════════
-  PURPOSE:
-  Landing page for the WS2025 learning platform.
-  Introduces the course and links to all topic pages.
-
+  ════════════════════════════════════════════════════════════
   COMPONENTS USED:
-  - components/nav.html  → injected into #nav-placeholder
-  - components/buttons.html → button snippets referenced
+  • components/nav.html   → injected into #nav-root by main.js
+  • styles/main.css       → global design system
+  • scripts/main.js       → nav, animations, smooth scroll
 
-  HOW NAV IS LOADED:
-  scripts/main.js fetches components/nav.html on DOMContentLoaded
-  and injects it into <div id="nav-placeholder">.
-  Active state "index" is set automatically.
-  ═══════════════════════════════════════════════════════
+  PAGE PURPOSE:
+  Course overview, topic navigation cards, curriculum
+  structure, and entry point for all topic pages.
+  ════════════════════════════════════════════════════════════
 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Windows Server 2025 Learning Platform — A structured, hands-on guide for aspiring Junior System Administrators.">
   <title>WS2025 — Windows Server Learning Platform</title>
-  <meta name="description" content="A structured, beginner-friendly guide to Windows Server 2025 for aspiring Junior System Administrators.">
 
-  <!-- Global Stylesheet (ONE CSS file for entire project) -->
-  <link rel="stylesheet" href="styles/main.css">
-
-  <!-- Google Fonts -->
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- One global stylesheet -->
+    <!-- Anti-flash theme script: runs before CSS to prevent white→dark flash -->
+  <script>
+    (function() {
+      var saved = localStorage.getItem('ws2025-theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+  <link rel="stylesheet" href="styles/main.css">
 </head>
 
 <body>
 
-  <!-- ── Nav Placeholder (loaded by scripts/main.js) ── -->
-  <div id="nav-placeholder"></div>
+  <!-- ── Nav injected here by main.js ── -->
+  <div id="nav-root"></div>
 
-  <!-- ═══════════════════════════════════════════════════
-       HERO SECTION
-       ═══════════════════════════════════════════════════ -->
-  <main class="page-content">
+  <!-- ════════════════════════════════════════════════════════
+       HERO
+       ════════════════════════════════════════════════════════ -->
+  <main id="main-content">
+  <section class="page-hero section">
     <div class="container">
+      <div class="js-reveal">
+        <span class="hero-badge">📚 4-Week Curriculum</span>
+        <h1>Master <span class="gradient-text">Windows Server</span><br>From Zero to Job-Ready</h1>
+        <p class="lead mt-4">
+          A structured, hands-on guide to Windows Server 2025 designed for aspiring
+          Junior System Administrators. Learn through labs, visual diagrams, and
+          real PowerShell automation.
+        </p>
 
-      <header class="page-hero text-center animate-up">
-        <div class="page-badge">📚 4-Week Curriculum</div>
-        <h1>
-          Master <span class="highlight">Windows Server</span><br>From Zero to Job-Ready
-        </h1>
-        <p>A structured, hands-on guide to Windows Server 2025 designed for aspiring Junior System Administrators. Learn every concept with real labs, visual diagrams, and practical PowerShell.</p>
-
-        <!-- Button Group (from components/buttons.html) -->
-        <div class="btn-group" style="justify-content: center;">
+        <!-- Button row — snippets from components/buttons.html -->
+        <div class="btn-row mt-6">
           <a href="networking.html" class="btn btn-accent btn-lg">
-            <span>🚀</span> Start Learning
+            <span aria-hidden="true">🚀</span> Start Learning
           </a>
           <a href="#topics" class="btn btn-secondary btn-lg">
             Browse Topics
           </a>
         </div>
-      </header>
-
-      <!-- ─── Stats Row ─── -->
-      <div class="grid-4 section-gap animate-up anim-delay-2">
-        <div class="stat-card">
-          <div class="stat-value">28</div>
-          <div class="stat-label">Training Days</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">5</div>
-          <div class="stat-label">Core Topics</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">50+</div>
-          <div class="stat-label">PowerShell Commands</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">4</div>
-          <div class="stat-label">Mini Projects</div>
-        </div>
       </div>
 
-      <!-- ═══════════════════════════════════════════════════
-           TOPICS GRID
-           Each card is a .card-link that navigates to its page
-           ═══════════════════════════════════════════════════ -->
-      <section id="topics" class="section-gap">
-        <div class="section-header animate-up">
-          <span class="section-eyebrow">Core Topics</span>
-          <h2>What You Will Learn</h2>
-          <p>Five essential areas every Junior Sysadmin must understand. Click any card to dive in.</p>
+      <!-- Stats row -->
+      <div class="hero-stats js-reveal" data-delay="2" aria-label="Course statistics">
+        <div class="hero-stat">
+          <span class="stat-value">28</span>
+          <span class="stat-label">Training Days</span>
         </div>
-
-        <div class="grid-auto">
-
-          <!-- Card 1: Networking -->
-          <a href="networking.html" class="card-link animate-up anim-delay-1">
-            <div class="card-header">
-              <div class="card-icon icon-blue">🌐</div>
-              <div class="card-header-text">
-                <h3>Networking</h3>
-                <p>IP, DNS, DHCP &amp; Subnets</p>
-              </div>
-            </div>
-            <p>Understand how servers communicate on a network. Master IP addressing, DNS resolution, DHCP configuration and network troubleshooting.</p>
-            <div class="tag-list">
-              <span class="badge badge-blue">IP Addressing</span>
-              <span class="badge badge-blue">DNS</span>
-              <span class="badge badge-blue">DHCP</span>
-            </div>
-            <div class="card-arrow mt-4">Explore topic <span>→</span></div>
-          </a>
-
-          <!-- Card 2: Active Directory -->
-          <a href="active-directory.html" class="card-link animate-up anim-delay-2">
-            <div class="card-header">
-              <div class="card-icon icon-green">🏢</div>
-              <div class="card-header-text">
-                <h3>Active Directory</h3>
-                <p>Domain, Users &amp; Groups</p>
-              </div>
-            </div>
-            <p>Learn how AD DS manages every user, computer and policy in your organisation from one central location. The most important server role you will use.</p>
-            <div class="tag-list">
-              <span class="badge badge-green">Domain Controller</span>
-              <span class="badge badge-green">Users</span>
-              <span class="badge badge-green">OUs</span>
-            </div>
-            <div class="card-arrow mt-4">Explore topic <span>→</span></div>
-          </a>
-
-          <!-- Card 3: Group Policy -->
-          <a href="group-policy.html" class="card-link animate-up anim-delay-3">
-            <div class="card-header">
-              <div class="card-icon icon-orange">⚙️</div>
-              <div class="card-header-text">
-                <h3>Group Policy</h3>
-                <p>GPOs, LSDOU &amp; Enforcement</p>
-              </div>
-            </div>
-            <p>Control every PC and user in your domain from one place. Enforce password policies, lock down desktops, deploy software and automate security settings.</p>
-            <div class="tag-list">
-              <span class="badge badge-orange">GPO</span>
-              <span class="badge badge-orange">LSDOU</span>
-              <span class="badge badge-orange">Policies</span>
-            </div>
-            <div class="card-arrow mt-4">Explore topic <span>→</span></div>
-          </a>
-
-          <!-- Card 4: File Services -->
-          <a href="file-services.html" class="card-link animate-up anim-delay-4">
-            <div class="card-header">
-              <div class="card-icon icon-purple">📂</div>
-              <div class="card-header-text">
-                <h3>File Services</h3>
-                <p>Shares, NTFS &amp; Permissions</p>
-              </div>
-            </div>
-            <p>Set up shared folders, understand the two-layer permission model and correctly assign access rights so the right people can only see what they need to.</p>
-            <div class="tag-list">
-              <span class="badge badge-purple">Shared Folders</span>
-              <span class="badge badge-purple">NTFS</span>
-              <span class="badge badge-purple">SMB</span>
-            </div>
-            <div class="card-arrow mt-4">Explore topic <span>→</span></div>
-          </a>
-
+        <div class="hero-stat">
+          <span class="stat-value">5</span>
+          <span class="stat-label">Core Topics</span>
         </div>
-      </section>
-
-      <!-- ═══════════════════════════════════════════════════
-           HOW IT ALL CONNECTS — Architecture Diagram
-           ═══════════════════════════════════════════════════ -->
-      <section class="section-gap animate-up">
-        <div class="section-header">
-          <span class="section-eyebrow">Big Picture</span>
-          <h2>How Everything Connects</h2>
-          <p>Every topic you learn feeds into this overall architecture.</p>
+        <div class="hero-stat">
+          <span class="stat-value">50+</span>
+          <span class="stat-label">PowerShell Cmds</span>
         </div>
+        <div class="hero-stat">
+          <span class="stat-value">4</span>
+          <span class="stat-label">Mini Projects</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="arch-diagram">
+  <!-- ════════════════════════════════════════════════════════
+       TOPICS GRID
+       ════════════════════════════════════════════════════════ -->
+  <section class="section" id="topics">
+    <div class="container">
+
+      <div class="section-header js-reveal">
+        <span class="eyebrow">Core Topics</span>
+        <h2>What You Will Learn</h2>
+        <p>Five essential areas every Junior Sysadmin must master. Each topic builds on the last. Click any card to begin.</p>
+      </div>
+
+      <div class="grid-auto">
+
+        <!-- Networking card -->
+        <a href="networking.html" class="card-link js-reveal" data-delay="1" aria-label="Networking — IP, DNS, DHCP">
+          <div class="card-icon icon-blue" aria-hidden="true">🌐</div>
+          <h3>Networking</h3>
+          <p>IP addressing, subnets, DNS resolution, DHCP configuration and network troubleshooting.</p>
+          <div class="tag-list">
+            <span class="badge badge-blue">IP &amp; Subnets</span>
+            <span class="badge badge-blue">DNS</span>
+            <span class="badge badge-blue">DHCP</span>
+          </div>
+          <div class="card-arrow mt-5" aria-hidden="true">
+            Explore topic <span>→</span>
+          </div>
+        </a>
+
+        <!-- Active Directory card -->
+        <a href="active-directory.html" class="card-link js-reveal" data-delay="2" aria-label="Active Directory — Domain, Users, OUs">
+          <div class="card-icon icon-green" aria-hidden="true">🏢</div>
+          <h3>Active Directory</h3>
+          <p>Domain Controllers, OUs, user accounts, security groups and Kerberos authentication.</p>
+          <div class="tag-list">
+            <span class="badge badge-green">Domain Controller</span>
+            <span class="badge badge-green">Users &amp; OUs</span>
+          </div>
+          <div class="card-arrow mt-5" aria-hidden="true">
+            Explore topic <span>→</span>
+          </div>
+        </a>
+
+        <!-- Group Policy card -->
+        <a href="group-policy.html" class="card-link js-reveal" data-delay="3" aria-label="Group Policy — GPO, LSDOU">
+          <div class="card-icon icon-orange" aria-hidden="true">⚙️</div>
+          <h3>Group Policy</h3>
+          <p>GPOs, the LSDOU processing order, password policies, desktop restrictions and software deployment.</p>
+          <div class="tag-list">
+            <span class="badge badge-orange">GPO</span>
+            <span class="badge badge-orange">LSDOU</span>
+          </div>
+          <div class="card-arrow mt-5" aria-hidden="true">
+            Explore topic <span>→</span>
+          </div>
+        </a>
+
+        <!-- File Services card -->
+        <a href="file-services.html" class="card-link js-reveal" data-delay="4" aria-label="File Services — Shares, NTFS">
+          <div class="card-icon icon-purple" aria-hidden="true">📂</div>
+          <h3>File Services</h3>
+          <p>Shared folders, the two-layer permission model, NTFS permissions and SMB protocol.</p>
+          <div class="tag-list">
+            <span class="badge badge-purple">NTFS</span>
+            <span class="badge badge-purple">Shared Folders</span>
+          </div>
+          <div class="card-arrow mt-5" aria-hidden="true">
+            Explore topic <span>→</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       ARCHITECTURE OVERVIEW
+       ════════════════════════════════════════════════════════ -->
+  <section class="section section-tint" aria-labelledby="arch-heading">
+    <div class="container">
+      <div class="section-header js-reveal text-center">
+        <span class="eyebrow">Big Picture</span>
+        <h2 id="arch-heading">How Everything Connects</h2>
+        <p>Every topic feeds into this architecture. Understand the whole before diving into the parts.</p>
+      </div>
+
+      <div class="card js-reveal" data-delay="1">
+        <div class="arch-block" role="img" aria-label="Architecture diagram showing Windows Server components">
   Windows Server 2025
   │
-  ├── Active Directory ──── Central authority: Users, Computers, Groups
+  ├── Active Directory ──── Central authority: Users, Computers, Policies
   │       │
-  │       ├── DNS ────────── Name Resolution: server01.lab.local → IP
-  │       ├── DHCP ──────── Auto-assign IPs to clients on the network
-  │       └── GPO ────────── Enforce policies across ALL domain members
+  │       ├── DNS ────────── Name resolution  (server01.lab.local → IP)
+  │       ├── DHCP ──────── Auto-assigns IPs to devices on the network
+  │       └── GPO ────────── Enforces settings across all domain members
   │
   ├── File Services ──────── Shared folders secured with NTFS permissions
   │
   ├── PowerShell ─────────── Automate all of the above with scripts
   │
-  └── Security / Monitoring ─ Harden, audit, and maintain the environment</div>
-      </section>
+  └── Security ───────────── Harden, monitor, audit &amp; maintain</div>
+      </div>
+    </div>
+  </section>
 
-      <!-- ═══════════════════════════════════════════════════
-           LEARNING PATH
-           ═══════════════════════════════════════════════════ -->
-      <section class="section-gap animate-up">
-        <div class="section-header">
-          <span class="section-eyebrow">Curriculum</span>
-          <h2>Your 4-Week Learning Path</h2>
+  <!-- ════════════════════════════════════════════════════════
+       CURRICULUM WEEKS
+       ════════════════════════════════════════════════════════ -->
+  <section class="section" aria-labelledby="curriculum-heading">
+    <div class="container">
+      <div class="section-header js-reveal">
+        <span class="eyebrow">Curriculum</span>
+        <h2 id="curriculum-heading">Your 4-Week Learning Path</h2>
+        <p>Each week builds on the last, from raw infrastructure to automated security.</p>
+      </div>
+
+      <div class="grid-2">
+
+        <div class="card card-accent-blue js-reveal" data-delay="1">
+          <div class="flex-mid gap-3 mb-5">
+            <h3 class="text-blue">Week 1</h3>
+            <span class="badge badge-blue">Foundation</span>
+          </div>
+          <ul class="checklist" aria-label="Week 1 topics">
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Server setup, static IP &amp; naming</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Networking fundamentals (IP, DNS, DHCP)</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Active Directory setup &amp; DC promotion</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> OUs, Users &amp; Security Groups</li>
+          </ul>
         </div>
 
-        <div class="grid-2">
-
-          <!-- Week 1 -->
-          <div class="card card-accent animate-up anim-delay-1">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
-              <h3 class="text-primary">Week 1</h3>
-              <span class="badge badge-blue">Foundation</span>
-            </div>
-            <ul class="checklist">
-              <li><span class="check-icon">→</span> Server setup, static IP &amp; naming</li>
-              <li><span class="check-icon">→</span> Networking fundamentals</li>
-              <li><span class="check-icon">→</span> Active Directory setup &amp; DC promotion</li>
-              <li><span class="check-icon">→</span> OUs, Users &amp; Security Groups</li>
-              <li><span class="check-icon">→</span> DNS &amp; DHCP configuration</li>
-            </ul>
+        <div class="card card-accent-green js-reveal" data-delay="2">
+          <div class="flex-mid gap-3 mb-5">
+            <h3 class="text-green">Week 2</h3>
+            <span class="badge badge-green">Security &amp; Files</span>
           </div>
-
-          <!-- Week 2 -->
-          <div class="card animate-up anim-delay-2">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
-              <h3 class="text-green">Week 2</h3>
-              <span class="badge badge-green">Security &amp; Files</span>
-            </div>
-            <ul class="checklist">
-              <li><span class="check-icon">→</span> Group Policy Objects (GPO)</li>
-              <li><span class="check-icon">→</span> Password &amp; lockout policies</li>
-              <li><span class="check-icon">→</span> File Services &amp; shared folders</li>
-              <li><span class="check-icon">→</span> NTFS permission model</li>
-              <li><span class="check-icon">→</span> Remote Desktop &amp; firewall</li>
-            </ul>
-          </div>
-
-          <!-- Week 3 -->
-          <div class="card animate-up anim-delay-3">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
-              <h3 class="text-purple">Week 3</h3>
-              <span class="badge badge-purple">Automation</span>
-            </div>
-            <ul class="checklist">
-              <li><span class="check-icon">→</span> PowerShell scripting fundamentals</li>
-              <li><span class="check-icon">→</span> Bulk user management with CSV</li>
-              <li><span class="check-icon">→</span> Hyper-V virtualisation basics</li>
-              <li><span class="check-icon">→</span> Event Viewer &amp; log monitoring</li>
-              <li><span class="check-icon">→</span> Windows Server Backup</li>
-            </ul>
-          </div>
-
-          <!-- Week 4 -->
-          <div class="card animate-up anim-delay-4">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
-              <h3 class="text-orange">Week 4</h3>
-              <span class="badge badge-orange">Mastery</span>
-            </div>
-            <ul class="checklist">
-              <li><span class="check-icon">→</span> Security hardening &amp; SMBv1 disable</li>
-              <li><span class="check-icon">→</span> Audit policies &amp; Event IDs</span></li>
-              <li><span class="check-icon">→</span> Patch management with WSUS</li>
-              <li><span class="check-icon">→</span> Performance monitoring</li>
-              <li><span class="check-icon">→</span> Final Capstone Project</li>
-            </ul>
-          </div>
-
+          <ul class="checklist" aria-label="Week 2 topics">
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Group Policy Objects &amp; LSDOU</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Password &amp; lockout policies</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> File Services &amp; shared folders</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> NTFS &amp; Share permission model</li>
+          </ul>
         </div>
-      </section>
 
-      <!-- ═══════════════════════════════════════════════════
-           CTA SECTION
-           ═══════════════════════════════════════════════════ -->
-      <section class="animate-up text-center" style="padding: 3rem 0;">
+        <div class="card card-accent-orange js-reveal" data-delay="3">
+          <div class="flex-mid gap-3 mb-5">
+            <h3 class="text-orange">Week 3</h3>
+            <span class="badge badge-orange">Automation</span>
+          </div>
+          <ul class="checklist" aria-label="Week 3 topics">
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> PowerShell scripting &amp; automation</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Hyper-V virtualisation basics</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Event Viewer &amp; log analysis</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Backup &amp; disaster recovery</li>
+          </ul>
+        </div>
+
+        <div class="card js-reveal" data-delay="4">
+          <div class="flex-mid gap-3 mb-5">
+            <h3>Week 4</h3>
+            <span class="badge badge-navy">Mastery</span>
+          </div>
+          <ul class="checklist" aria-label="Week 4 topics">
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Security hardening &amp; SMBv1 disable</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Audit policies &amp; critical Event IDs</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Performance monitoring &amp; troubleshooting</li>
+            <li class="checklist-item"><span class="check-marker" aria-hidden="true">→</span> Final Capstone Project</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       CTA STRIP
+       ════════════════════════════════════════════════════════ -->
+  <section class="section section-stripe" aria-label="Call to action">
+    <div class="container js-reveal">
+      <div class="cta-center">
         <h2>Ready to Begin?</h2>
-        <p class="mt-2" style="max-width: 480px; margin: 0.75rem auto 2rem;">Start with Networking — the foundation of everything else. Each topic builds on the last.</p>
-        <div class="btn-group" style="justify-content: center;">
-          <a href="networking.html" class="btn btn-primary btn-lg">
-            <span>🌐</span> Start with Networking
+        <p>Start with Networking — the foundation everything else builds upon.</p>
+        <div class="btn-row-center">
+          <a href="networking.html" class="btn btn-accent btn-lg">
+            <span aria-hidden="true">🌐</span> Start with Networking
           </a>
           <a href="active-directory.html" class="btn btn-ghost btn-lg">
-            Skip to Active Directory
+            Jump to Active Directory
           </a>
         </div>
-      </section>
-
+      </div>
     </div>
+  </section>
   </main>
 
   <!-- ── Footer ── -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-logo">🖥️ WS<span style="color:var(--color-accent)">.</span>2025</div>
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-brand">WS<span>.</span>2025</div>
       <p>Windows Server 2025 Learning Platform · Built for Junior Sysadmins</p>
-      <nav class="footer-links" aria-label="Footer navigation">
+      <nav class="footer-nav" aria-label="Footer navigation">
         <a href="index.html">Home</a>
         <a href="networking.html">Networking</a>
         <a href="active-directory.html">Active Directory</a>
@@ -302,8 +299,6 @@
     </div>
   </footer>
 
-  <!-- Global Script (loads nav, animations, mobile menu) -->
   <script src="scripts/main.js"></script>
-
 </body>
 </html>

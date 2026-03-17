@@ -1,177 +1,186 @@
+<!DOCTYPE html>
 <!--
   components/buttons.html
-  ═══════════════════════════════════════════════════════
-  REUSABLE BUTTON COMPONENTS REFERENCE
-  
-  PURPOSE:
-  This file documents all available button variants
-  used across the project. Copy the HTML snippets
-  directly into any page as needed.
-  
-  ALL BUTTON STYLES ARE DEFINED IN:
-    styles/main.css  →  Section 8. BUTTONS
-  
-  USAGE:
-  Simply copy a button snippet from below and paste
-  it into any page. Classes do all the work.
-  
-  ADDING A NEW BUTTON STYLE:
-  1. Define the CSS class in styles/main.css
-  2. Document it here for the team
-  ═══════════════════════════════════════════════════════
--->
+  ════════════════════════════════════════════════════════════
+  REUSABLE BUTTON COMPONENT LIBRARY
 
-<!DOCTYPE html>
+  PURPOSE:
+  ─────────
+  This file serves two purposes:
+  1. A living reference/preview of all button variants
+  2. Copy-paste source for button HTML used across pages
+
+  ALL STYLES ARE IN: styles/main.css → Section 9. Button System
+
+  HOW TO USE ON ANY PAGE:
+  ──────────────────────
+  Simply copy the HTML snippet for the button you need and
+  paste it into your page. The .btn classes from main.css
+  handle all styling.
+
+  COMPONENT VARIANTS:
+  ───────────────────
+  .btn.btn-primary    → Dark navy, main CTA
+  .btn.btn-secondary  → Light/outlined, secondary action
+  .btn.btn-accent     → Gradient blue, hero / highlight CTA
+  .btn.btn-ghost      → Transparent border, tertiary action
+
+  SIZE MODIFIERS:
+  ───────────────
+  .btn-sm → smaller padding + font
+  .btn-lg → larger padding + font
+  (default size requires no modifier)
+
+  GROUPING:
+  ─────────
+  Wrap multiple buttons in .btn-row for consistent spacing
+  ════════════════════════════════════════════════════════════
+-->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Button Components — WS2025</title>
+  <title>Button Library — WS2025</title>
   <link rel="stylesheet" href="../styles/main.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     body { padding: 2rem; }
-    .preview-section { margin-bottom: 2.5rem; }
-    .preview-section h3 { margin-bottom: 1rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-3); }
-    .preview-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1.5rem; background: var(--color-surface); border-radius: 12px; border: 1px solid var(--color-border); }
-    .code-note { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--color-text-3); margin-top: 0.5rem; }
+    .preview-box { background: var(--clr-bg-elevated); border: 1px solid var(--clr-border); border-radius: var(--r-lg); padding: 2rem; margin-bottom: 2rem; }
+    .preview-label { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--clr-text-4); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; display: block; }
   </style>
 </head>
 <body>
 
-  <h1 style="margin-bottom: 2rem;">🔘 Button Component Library</h1>
-  <p style="margin-bottom: 2rem; color: var(--color-text-2);">All button variants used across the WS2025 project. Copy any snippet and paste into your page.</p>
+  <h1 style="margin-bottom:0.5rem">Button Component Library</h1>
+  <p style="margin-bottom:2rem; color:var(--clr-text-3)">All reusable button variants. Copy any snippet into your page.</p>
 
-  <!-- ── PRIMARY BUTTON ── -->
-  <div class="preview-section">
-    <h3>Primary Button</h3>
-    <div class="preview-row">
+  <!-- ─────────────────────────────
+       PRIMARY BUTTON
+       ───────────────────────────── -->
+  <div class="preview-box">
+    <span class="preview-label">Primary — .btn.btn-primary</span>
+    <div class="btn-row">
 
-      <!-- COPY THIS SNIPPET → Primary Button -->
+      <!-- COPY: Primary default -->
       <a href="#" class="btn btn-primary">
-        <span>Get Started</span>
-        <span>→</span>
+        Get Started <span aria-hidden="true">→</span>
       </a>
 
-      <!-- COPY THIS SNIPPET → Primary Button (large) -->
+      <!-- COPY: Primary large -->
       <a href="#" class="btn btn-primary btn-lg">
-        <span>🚀</span>
-        <span>Start Learning</span>
+        <span aria-hidden="true">🚀</span> Start Learning
       </a>
 
-      <!-- COPY THIS SNIPPET → Primary Button (small) -->
+      <!-- COPY: Primary small -->
       <a href="#" class="btn btn-primary btn-sm">
-        Next Lesson →
+        Next <span aria-hidden="true">→</span>
       </a>
 
     </div>
-    <p class="code-note">Class: .btn .btn-primary | Sizes: .btn-sm .btn-lg</p>
   </div>
 
-  <!-- ── SECONDARY BUTTON ── -->
-  <div class="preview-section">
-    <h3>Secondary Button</h3>
-    <div class="preview-row">
+  <!-- ─────────────────────────────
+       SECONDARY BUTTON
+       ───────────────────────────── -->
+  <div class="preview-box">
+    <span class="preview-label">Secondary — .btn.btn-secondary</span>
+    <div class="btn-row">
 
-      <!-- COPY THIS SNIPPET → Secondary Button -->
+      <!-- COPY: Secondary default -->
       <a href="#" class="btn btn-secondary">
-        <span>📄</span>
         View Docs
       </a>
 
-      <!-- COPY THIS SNIPPET → Secondary Button (large) -->
-      <a href="#" class="btn btn-secondary btn-lg">
-        Learn More
+      <!-- COPY: Secondary with icon -->
+      <a href="#" class="btn btn-secondary">
+        <span aria-hidden="true">📄</span> Download Guide
       </a>
 
-      <!-- COPY THIS SNIPPET → Secondary Button (small) -->
+      <!-- COPY: Secondary small -->
       <a href="#" class="btn btn-secondary btn-sm">
         Details
       </a>
 
     </div>
-    <p class="code-note">Class: .btn .btn-secondary</p>
   </div>
 
-  <!-- ── ACCENT BUTTON ── -->
-  <div class="preview-section">
-    <h3>Accent Button (Gradient)</h3>
-    <div class="preview-row">
+  <!-- ─────────────────────────────
+       ACCENT BUTTON
+       ───────────────────────────── -->
+  <div class="preview-box">
+    <span class="preview-label">Accent (gradient) — .btn.btn-accent</span>
+    <div class="btn-row">
 
-      <!-- COPY THIS SNIPPET → Accent Button -->
+      <!-- COPY: Accent default -->
       <a href="#" class="btn btn-accent">
-        <span>⚡</span>
-        Open Dashboard
+        <span aria-hidden="true">⚡</span> Open Dashboard
       </a>
 
+      <!-- COPY: Accent large -->
       <a href="#" class="btn btn-accent btn-lg">
-        🎯 Start Project
+        Begin Course →
       </a>
 
     </div>
-    <p class="code-note">Class: .btn .btn-accent — Use for primary CTAs only</p>
   </div>
 
-  <!-- ── GHOST BUTTON ── -->
-  <div class="preview-section">
-    <h3>Ghost Button</h3>
-    <div class="preview-row">
+  <!-- ─────────────────────────────
+       GHOST BUTTON
+       ───────────────────────────── -->
+  <div class="preview-box">
+    <span class="preview-label">Ghost — .btn.btn-ghost</span>
+    <div class="btn-row">
 
-      <!-- COPY THIS SNIPPET → Ghost Button -->
+      <!-- COPY: Ghost default -->
       <a href="#" class="btn btn-ghost">
-        Cancel
-      </a>
-
-      <a href="#" class="btn btn-ghost btn-sm">
         ← Back
       </a>
 
-    </div>
-    <p class="code-note">Class: .btn .btn-ghost — Use for less important actions</p>
-  </div>
-
-  <!-- ── BUTTON GROUP ── -->
-  <div class="preview-section">
-    <h3>Button Group</h3>
-    <div class="preview-row">
-
-      <!-- COPY THIS SNIPPET → Button Group -->
-      <div class="btn-group">
-        <a href="#" class="btn btn-primary">
-          <span>🚀</span> Start Learning
-        </a>
-        <a href="#" class="btn btn-secondary">
-          View Source
-        </a>
-      </div>
-
-    </div>
-    <p class="code-note">Wrap multiple buttons in .btn-group for consistent spacing</p>
-  </div>
-
-  <!-- ── NAV CARD BUTTON (used on index.html cards) ── -->
-  <div class="preview-section">
-    <h3>Card Arrow Link</h3>
-    <div class="preview-row">
-
-      <!-- COPY THIS SNIPPET → Card Arrow (inside .card-link) -->
-      <a href="networking.html" class="card-link" style="max-width: 280px;">
-        <div class="card-header">
-          <div class="card-icon icon-blue">🌐</div>
-          <div class="card-header-text">
-            <h3>Networking</h3>
-            <p>IP, DNS, DHCP fundamentals</p>
-          </div>
-        </div>
-        <div class="card-arrow">
-          Explore topic <span>→</span>
-        </div>
+      <!-- COPY: Ghost small -->
+      <a href="#" class="btn btn-ghost btn-sm">
+        Skip
       </a>
 
     </div>
-    <p class="code-note">Class: .card-link — full card is clickable, arrow animates on hover</p>
   </div>
 
+  <!-- ─────────────────────────────
+       BUTTON ROW (GROUPED)
+       ───────────────────────────── -->
+  <div class="preview-box">
+    <span class="preview-label">Button Row — .btn-row</span>
+
+    <!-- COPY: Hero button row -->
+    <div class="btn-row">
+      <a href="networking.html" class="btn btn-primary btn-lg">
+        <span aria-hidden="true">🌐</span> Start with Networking
+      </a>
+      <a href="#" class="btn btn-secondary btn-lg">
+        View Overview
+      </a>
+    </div>
+
+  </div>
+
+  <!-- ─────────────────────────────
+       CARD ARROW LINK
+       ───────────────────────────── -->
+  <div class="preview-box">
+    <span class="preview-label">Card Link Arrow — used inside .card-link</span>
+
+    <!-- COPY: Full card link (navigates entire card) -->
+    <a href="networking.html" class="card-link" style="max-width:280px">
+      <div class="card-icon icon-blue" aria-hidden="true">🌐</div>
+      <h3>Networking</h3>
+      <p>IP, DNS, DHCP and subnets explained.</p>
+      <div class="card-arrow" aria-hidden="true">
+        Explore topic <span>→</span>
+      </div>
+    </a>
+
+  </div>
+
+  <script src="../scripts/main.js"></script>
 </body>
 </html>

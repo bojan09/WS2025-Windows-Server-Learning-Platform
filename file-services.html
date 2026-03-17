@@ -1,182 +1,241 @@
 <!DOCTYPE html>
 <!--
-  file-services.html — File Services & Permissions Page
-  ═══════════════════════════════════════════════════════
-  COMPONENTS USED:
-  - components/nav.html  → #nav-placeholder (auto-loaded)
-  - styles/main.css      → global styles
-  - scripts/main.js      → nav loader, animations
-  ═══════════════════════════════════════════════════════
+  file-services.html — File Services & Permissions
+  ════════════════════════════════════════════════════════════
+  COMPONENTS: nav.html (auto-injected) | styles/main.css | scripts/main.js
+  WEEK: 2 · Days 10–11
+  TOPICS: Shared Folders, NTFS Permissions, Two-Layer Model, SMB
+  ════════════════════════════════════════════════════════════
 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn Windows Server file services: shared folders, NTFS permissions, the two-layer permission model and SMB.">
   <title>File Services — WS2025</title>
-  <meta name="description" content="Learn Windows Server file services: shared folders, NTFS permissions, the two-layer model, and SMB configuration.">
-  <link rel="stylesheet" href="styles/main.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Anti-flash theme script: runs before CSS to prevent white→dark flash -->
+  <script>
+    (function() {
+      var saved = localStorage.getItem('ws2025-theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+  <link rel="stylesheet" href="styles/main.css">
 </head>
-
 <body>
 
-  <div id="nav-placeholder"></div>
+  <div id="nav-root"></div>
 
-  <main class="page-content">
+  <main id="main-content">
+
+  <section class="page-hero section">
     <div class="container">
+      <div class="js-reveal">
+        <span class="hero-badge">📂 Week 2 · Days 10–11</span>
+        <h1>File <span class="gradient-text">Services</span></h1>
+        <p class="lead mt-4">
+          Store files centrally on a server, control exactly who can access what,
+          and master the two-layer permission model that every sysadmin uses daily.
+        </p>
+      </div>
+    </div>
+  </section>
 
-      <!-- ── Page Hero ── -->
-      <header class="page-hero animate-up">
-        <div class="page-badge">📂 Week 2 · Days 10–11</div>
-        <h1>File <span class="highlight">Services</span></h1>
-        <p>Store files centrally on a server, control exactly who can access what, and ensure your permission model is airtight. The most common daily task in any sysadmin role.</p>
-      </header>
+  <!-- ════════════════════════════════════════════════════════
+       TWO-LAYER PERMISSION MODEL
+       ════════════════════════════════════════════════════════ -->
+  <section class="section" aria-labelledby="model-heading">
+    <div class="container">
+      <div class="section-header js-reveal">
+        <span class="eyebrow">Core Concept</span>
+        <h2 id="model-heading">The Two-Layer Permission Model</h2>
+        <p>When a user accesses a shared folder over the network, <strong>two layers</strong> of permissions are checked. The most restrictive one wins.</p>
+      </div>
 
-      <!-- ═══════════════════════════════════════════════
-           SECTION 1: THE TWO-LAYER MODEL
-           ═══════════════════════════════════════════════ -->
-      <section class="section-gap">
-        <div class="section-header animate-up">
-          <span class="section-eyebrow">Core Concept</span>
-          <h2>The Two-Layer Permission Model</h2>
-          <p>When a user accesses a shared folder over the network, <strong>two layers of permissions</strong> are checked. The most restrictive one wins.</p>
-        </div>
+      <div class="grid-2">
 
-        <div class="grid-2 animate-up anim-delay-1">
-
-          <!-- Visual flow -->
-          <div class="card">
-            <h4 class="mb-4">How It Works — Access Flow</h4>
-            <div class="flow">
-              <div class="flow-step">
-                <span class="flow-num flow-num-blue">1</span>
-                <div>User opens: <code>\\SRV-LAB01\Finance</code></div>
-              </div>
-              <div class="flow-connector"></div>
-              <div class="flow-step">
-                <span class="flow-num flow-num-blue">2</span>
-                <div><strong>Share Permission</strong> checked (network gate)<br><span class="text-faint" style="font-size:0.8rem">e.g. Finance-Team = Read/Write</span></div>
-              </div>
-              <div class="flow-connector"></div>
-              <div class="flow-step">
-                <span class="flow-num flow-num-blue">3</span>
-                <div><strong>NTFS Permission</strong> checked (filesystem gate)<br><span class="text-faint" style="font-size:0.8rem">e.g. Finance-Team = Modify</span></div>
-              </div>
-              <div class="flow-connector"></div>
-              <div class="flow-step">
-                <span class="flow-num flow-num-green">✓</span>
-                <div><strong>Most restrictive wins</strong><br><span class="text-faint" style="font-size:0.8rem">Both say write → user gets write access</span></div>
+        <!-- Flow diagram -->
+        <div class="js-reveal" data-delay="1">
+          <h4 class="mb-4">Access Flow</h4>
+          <div class="flow-v" role="list" aria-label="File access permission flow">
+            <div class="flow-step" role="listitem">
+              <div class="flow-step-num" aria-hidden="true">1</div>
+              <div>User opens: <code>\\SRV-LAB01\Finance</code></div>
+            </div>
+            <div class="flow-connector-v" aria-hidden="true"></div>
+            <div class="flow-step" role="listitem">
+              <div class="flow-step-num" aria-hidden="true">2</div>
+              <div>
+                <strong>Share Permission</strong> checked — network gate<br>
+                <span class="text-muted" style="font-size:var(--text-xs)">e.g. Finance-Team = Change</span>
               </div>
             </div>
-
-            <div class="table-wrap mt-4">
-              <table class="data-table">
-                <thead><tr><th>Share Permission</th><th>NTFS Permission</th><th>Result</th></tr></thead>
-                <tbody>
-                  <tr><td>Read</td><td>Full Control</td><td class="text-orange"><strong>Read</strong></td></tr>
-                  <tr><td>Full Control</td><td>Modify</td><td class="text-orange"><strong>Modify</strong></td></tr>
-                  <tr><td>Read/Write</td><td>Read/Write</td><td class="text-green"><strong>Read/Write</strong></td></tr>
-                  <tr><td>No Access</td><td>Full Control</td><td class="text-red"><strong>No Access</strong></td></tr>
-                </tbody>
-              </table>
+            <div class="flow-connector-v" aria-hidden="true"></div>
+            <div class="flow-step" role="listitem">
+              <div class="flow-step-num" aria-hidden="true">3</div>
+              <div>
+                <strong>NTFS Permission</strong> checked — filesystem gate<br>
+                <span class="text-muted" style="font-size:var(--text-xs)">e.g. Finance-Team = Modify</span>
+              </div>
+            </div>
+            <div class="flow-connector-v" aria-hidden="true"></div>
+            <div class="flow-step" role="listitem">
+              <div class="flow-step-num check" aria-label="Result">✓</div>
+              <div><strong>Most restrictive wins</strong> — both say write → user gets write</div>
             </div>
           </div>
 
-          <!-- Best Practice -->
-          <div class="card">
-            <h4 class="mb-4">Best Practice Approach</h4>
-            <div class="alert alert-tip mb-4">
-              <span class="alert-icon">✅</span>
-              <div class="alert-content">
-                <strong>The golden rule</strong>
-                <p>Set Share permissions to <strong>Everyone = Full Control</strong>. Control all real access through NTFS permissions only. This simplifies management enormously.</p>
-              </div>
-            </div>
-
-            <p class="mb-4">Why? Because NTFS permissions are more granular, apply to both local and network access, and support inheritance. Share permissions only work over the network.</p>
-
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr><th>Layer</th><th>Best Practice Setting</th></tr></thead>
-                <tbody>
-                  <tr>
-                    <td><span class="badge badge-blue">Share</span></td>
-                    <td>Everyone = Full Control (or the specific group)</td>
-                  </tr>
-                  <tr>
-                    <td><span class="badge badge-green">NTFS</span></td>
-                    <td>Department Group = Modify<br>IT-Admins = Full Control</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="alert alert-warn mt-4">
-              <span class="alert-icon">⚠️</span>
-              <div class="alert-content">
-                <strong>Never give Full Control to users</strong>
-                <p><strong>Modify</strong> is sufficient for day-to-day work. Full Control lets users change permissions, which is dangerous.</p>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <hr class="divider">
-
-      <!-- ═══════════════════════════════════════════════
-           SECTION 2: NTFS PERMISSIONS TABLE
-           ═══════════════════════════════════════════════ -->
-      <section class="section-gap">
-        <div class="section-header animate-up">
-          <span class="section-eyebrow">NTFS Permissions</span>
-          <h2>What Each Permission Level Allows</h2>
-        </div>
-
-        <div class="grid-2 animate-up anim-delay-1">
-
-          <div class="table-wrap">
-            <table class="data-table">
+          <!-- Comparison table -->
+          <div class="tbl-wrap mt-5">
+            <table class="tbl" aria-label="Permission combination results">
               <thead>
-                <tr>
-                  <th>NTFS Permission</th>
-                  <th>View Files</th>
-                  <th>Create/Write</th>
-                  <th>Delete</th>
-                  <th>Change Perms</th>
-                </tr>
+                <tr><th>Share</th><th>NTFS</th><th>Result</th></tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><span class="badge badge-blue">Read</span></td>
-                  <td class="text-green">✓</td><td class="text-red">✗</td><td class="text-red">✗</td><td class="text-red">✗</td>
+                  <td>Read</td>
+                  <td>Full Control</td>
+                  <td><span class="badge badge-orange">Read</span></td>
                 </tr>
                 <tr>
-                  <td><span class="badge badge-blue">Read &amp; Execute</span></td>
-                  <td class="text-green">✓</td><td class="text-red">✗</td><td class="text-red">✗</td><td class="text-red">✗</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge-green">Write</span></td>
-                  <td class="text-green">✓</td><td class="text-green">✓</td><td class="text-red">✗</td><td class="text-red">✗</td>
-                </tr>
-                <tr>
+                  <td>Full Control</td>
+                  <td>Modify</td>
                   <td><span class="badge badge-orange">Modify</span></td>
-                  <td class="text-green">✓</td><td class="text-green">✓</td><td class="text-green">✓</td><td class="text-red">✗</td>
                 </tr>
                 <tr>
-                  <td><span class="badge badge-red">Full Control</span></td>
-                  <td class="text-green">✓</td><td class="text-green">✓</td><td class="text-green">✓</td><td class="text-green">✓</td>
+                  <td>Change</td>
+                  <td>Change</td>
+                  <td><span class="badge badge-green">Change ✓</span></td>
+                </tr>
+                <tr>
+                  <td>No Access</td>
+                  <td>Full Control</td>
+                  <td><span class="badge badge-blue">No Access</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Best practice -->
+        <div class="js-reveal" data-delay="2">
+          <h4 class="mb-4">Best Practice Approach</h4>
+          <div class="alert alert-tip" role="note">
+            <span class="alert-icon" aria-hidden="true">✅</span>
+            <div class="alert-content">
+              <strong>The golden rule</strong>
+              Set Share permissions to <strong>Everyone = Full Control</strong>. Control all real access through <strong>NTFS permissions only</strong>. This means one layer to manage instead of two.
+            </div>
+          </div>
+
+          <div class="tbl-wrap mt-4">
+            <table class="tbl" aria-label="Recommended permission settings">
+              <thead><tr><th>Layer</th><th>Recommended Setting</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge-blue">Share</span></td>
+                  <td>Everyone = Full Control (or the specific group)</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-green">NTFS</span></td>
+                  <td>Dept Group = Modify, IT-Admins = Full Control</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <!-- Recommended Folder Structure -->
-          <div class="card">
-            <h4 class="mb-4">Recommended Company Share Structure</h4>
-            <div class="arch-diagram">  C:\CompanyShares\
+          <div class="alert alert-warn mt-4" role="note">
+            <span class="alert-icon" aria-hidden="true">⚠</span>
+            <div class="alert-content">
+              <strong>Never give users Full Control.</strong>
+              Modify is sufficient. Full Control lets users change permissions — that is an admin-only privilege.
+            </div>
+          </div>
+
+          <!-- Quick horizontal flow -->
+          <h4 class="mt-5 mb-3">NTFS vs Share — When Each Applies</h4>
+          <div class="flow-h" role="list" aria-label="NTFS vs Share permissions scope">
+            <div class="flow-node node-start" role="listitem">Network Access</div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node node-action" role="listitem">Share Perm</div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node node-action" role="listitem">NTFS Perm</div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node node-end" role="listitem">Access</div>
+          </div>
+          <div class="flow-h mt-3" role="list" aria-label="Local access scope">
+            <div class="flow-node node-start" role="listitem">Local Access</div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node" role="listitem">Skip Share</div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node node-action" role="listitem">NTFS Perm</div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node node-end" role="listitem">Access</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ════════════════════════════════════════════════════════
+       NTFS PERMISSION LEVELS
+       ════════════════════════════════════════════════════════ -->
+  <section class="section section-tint" aria-labelledby="ntfs-heading">
+    <div class="container">
+      <div class="section-header js-reveal">
+        <span class="eyebrow">NTFS Reference</span>
+        <h2 id="ntfs-heading">NTFS Permission Levels</h2>
+      </div>
+
+      <div class="grid-2">
+
+        <div class="tbl-wrap js-reveal" data-delay="1">
+          <table class="tbl" aria-label="NTFS permissions reference table">
+            <thead>
+              <tr>
+                <th>Permission</th>
+                <th>View</th>
+                <th>Create</th>
+                <th>Delete</th>
+                <th>Change Perms</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-blue">Read</span></td>
+                <td>✓</td><td>✗</td><td>✗</td><td>✗</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-blue">Read &amp; Execute</span></td>
+                <td>✓</td><td>✗</td><td>✗</td><td>✗</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-green">Write</span></td>
+                <td>✓</td><td>✓</td><td>✗</td><td>✗</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-orange">Modify</span></td>
+                <td>✓</td><td>✓</td><td>✓</td><td>✗</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-navy">Full Control</span></td>
+                <td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="js-reveal" data-delay="2">
+          <h4 class="mb-4">Recommended Company Structure</h4>
+          <div class="arch-block" role="img" aria-label="Company share folder structure">
+  C:\CompanyShares\
   │
   ├── IT\
   │   Share:  Everyone = Full Control
@@ -195,139 +254,118 @@
   │
   └── Public\
       NTFS:   Domain Users = Read</div>
-          </div>
-
-        </div>
-      </section>
-
-      <hr class="divider">
-
-      <!-- ═══════════════════════════════════════════════
-           SECTION 3: TROUBLESHOOTING PERMISSIONS
-           ═══════════════════════════════════════════════ -->
-      <section class="section-gap">
-        <div class="section-header animate-up">
-          <span class="section-eyebrow">Troubleshooting</span>
-          <h2>Common Permission Problems &amp; Fixes</h2>
         </div>
 
-        <div class="grid-3 animate-up anim-delay-1">
+      </div>
+    </div>
+  </section>
 
-          <div class="card">
-            <div class="card-header">
-              <div class="card-icon icon-red">🚫</div>
-              <div class="card-header-text">
-                <h3>"Access Denied"</h3>
-                <p>User can't open the folder at all</p>
-              </div>
+  <hr class="rule">
+
+  <!-- ════════════════════════════════════════════════════════
+       TROUBLESHOOTING + POWERSHELL
+       ════════════════════════════════════════════════════════ -->
+  <section class="section" aria-labelledby="files-ps-heading">
+    <div class="container">
+      <div class="section-header js-reveal">
+        <span class="eyebrow">Troubleshooting &amp; PowerShell</span>
+        <h2 id="files-ps-heading">Diagnose &amp; Manage File Services</h2>
+      </div>
+
+      <div class="grid-2">
+
+        <!-- Common problems -->
+        <div class="js-reveal" data-delay="1">
+          <h4 class="mb-4">Common Problems &amp; Fixes</h4>
+          <div class="flex-col gap-4">
+
+            <div class="card card-accent-blue">
+              <h5>🚫 Access Denied opening the folder</h5>
+              <ul class="checklist mt-3" aria-label="Access denied fixes">
+                <li class="checklist-item"><span class="check-marker" aria-hidden="true">1</span>Is user in the correct AD security group?</li>
+                <li class="checklist-item"><span class="check-marker" aria-hidden="true">2</span>Does the group have NTFS permission?</li>
+                <li class="checklist-item"><span class="check-marker" aria-hidden="true">3</span>Did user log off and back in after being added?</li>
+              </ul>
             </div>
-            <ul class="checklist">
-              <li><span class="check-icon">1</span> Is user in the correct AD security group?</li>
-              <li><span class="check-icon">2</span> Does the group have NTFS permissions?</li>
-              <li><span class="check-icon">3</span> Did user log out and back in after being added to group?</li>
-            </ul>
-          </div>
 
-          <div class="card">
-            <div class="card-header">
-              <div class="card-icon icon-orange">💾</div>
-              <div class="card-header-text">
-                <h3>Can see files, can't save</h3>
-                <p>User has Read but not Write</p>
-              </div>
+            <div class="card card-accent-orange">
+              <h5>💾 Can see files but can't save</h5>
+              <ul class="checklist mt-3" aria-label="Cannot save fixes">
+                <li class="checklist-item"><span class="check-marker" aria-hidden="true">1</span>NTFS needs Modify, not just Read</li>
+                <li class="checklist-item"><span class="check-marker" aria-hidden="true">2</span>Check Share permission isn't limiting to Read</li>
+                <li class="checklist-item"><span class="check-marker" aria-hidden="true">3</span>Check folder Read-Only attribute</li>
+              </ul>
             </div>
-            <ul class="checklist">
-              <li><span class="check-icon">1</span> Check NTFS permission — needs Modify, not just Read</li>
-              <li><span class="check-icon">2</span> Check if Share permission is limiting to Read</li>
-              <li><span class="check-icon">3</span> Check if folder is set to Read-Only attribute</li>
-            </ul>
-          </div>
 
-          <div class="card">
-            <div class="card-header">
-              <div class="card-icon icon-purple">🔍</div>
-              <div class="card-header-text">
-                <h3>Can't find the share</h3>
-                <p>Share path doesn't resolve</p>
-              </div>
+            <div class="card card-accent-green">
+              <h5>🔍 Can't find the share path</h5>
+              <ul class="checklist mt-3" aria-label="Share not found fixes">
+                <li class="checklist-item"><span class="check-marker" aria-hidden="true">1</span><code>ping SRV-LAB01</code> — can we reach the server?</li>
+                <li class="checklist-item"><span class="check-marker" aria-hidden="true">2</span><code>Get-SmbShare</code> — does the share exist?</li>
+                <li class="checklist-item"><span class="check-marker" aria-hidden="true">3</span>Firewall allows SMB port 445?</li>
+              </ul>
             </div>
-            <ul class="checklist">
-              <li><span class="check-icon">1</span> Ping the server by name: <code>ping SRV-LAB01</code></li>
-              <li><span class="check-icon">2</span> Verify share exists: <code>Get-SmbShare</code></li>
-              <li><span class="check-icon">3</span> Check firewall allows SMB port 445</li>
-            </ul>
-          </div>
 
-        </div>
-      </section>
-
-      <hr class="divider">
-
-      <!-- ═══════════════════════════════════════════════
-           SECTION 4: POWERSHELL
-           ═══════════════════════════════════════════════ -->
-      <section class="section-gap animate-up">
-        <div class="section-header">
-          <span class="section-eyebrow">PowerShell</span>
-          <h2>File Services Commands</h2>
-        </div>
-
-        <div class="grid-2 animate-up anim-delay-1">
-          <div class="code-wrap">
-            <div class="code-label"><span class="dot"></span>Creating Shares</div>
-            <div class="code-block">
-<span class="c-comment"># Create folder</span>
-<span class="c-cmd">New-Item</span> <span class="c-param">-Path</span> <span class="c-str">"C:\Shares\Finance"</span> <span class="c-param">-ItemType</span> Directory
-
-<span class="c-comment"># Share the folder</span>
-<span class="c-cmd">New-SmbShare</span> <span class="c-param">-Name</span> <span class="c-str">"Finance"</span> <span class="c-kw">`</span>
-  <span class="c-param">-Path</span> <span class="c-str">"C:\Shares\Finance"</span> <span class="c-kw">`</span>
-  <span class="c-param">-FullAccess</span> <span class="c-str">"Everyone"</span>
-
-<span class="c-comment"># List all shares on server</span>
-<span class="c-cmd">Get-SmbShare</span>
-
-<span class="c-comment"># Remove a share</span>
-<span class="c-cmd">Remove-SmbShare</span> <span class="c-param">-Name</span> <span class="c-str">"Finance"</span>
-            </div>
-          </div>
-
-          <div class="code-wrap">
-            <div class="code-label"><span class="dot"></span>NTFS Permissions</div>
-            <div class="code-block">
-<span class="c-comment"># View current NTFS permissions</span>
-<span class="c-cmd">Get-Acl</span> <span class="c-str">"C:\Shares\Finance"</span> | Format-List
-
-<span class="c-comment"># Add permission for a group</span>
-<span class="c-var">$acl</span>  = Get-Acl <span class="c-str">"C:\Shares\Finance"</span>
-<span class="c-var">$rule</span> = New-Object System.Security.AccessControl.FileSystemAccessRule(<span class="c-str">"Finance-Team"</span>, <span class="c-str">"Modify"</span>, <span class="c-str">"ContainerInherit,ObjectInherit"</span>, <span class="c-str">"None"</span>, <span class="c-str">"Allow"</span>)
-<span class="c-var">$acl</span>.SetAccessRule(<span class="c-var">$rule</span>)
-<span class="c-cmd">Set-Acl</span> <span class="c-str">"C:\Shares\Finance"</span> <span class="c-var">$acl</span>
-
-<span class="c-comment"># Check connected sessions</span>
-<span class="c-cmd">Get-SmbSession</span>
-
-<span class="c-comment"># Check open files</span>
-<span class="c-cmd">Get-SmbOpenFile</span>
-            </div>
           </div>
         </div>
-      </section>
 
-      <!-- ── Navigation Buttons ── -->
-      <div class="btn-group animate-up">
+        <!-- PowerShell -->
+        <div class="code-block js-reveal" data-delay="2" role="region" aria-label="File services PowerShell commands">
+          <div class="code-block-header">
+            <div class="code-dots" aria-hidden="true">
+              <span class="d1"></span><span class="d2"></span><span class="d3"></span>
+            </div>
+            <span class="code-label-text">File Services PowerShell</span>
+          </div>
+          <div class="code-body">
+<span class="tk-comment"># Create folder and share it</span>
+<span class="tk-cmd">New-Item</span> <span class="tk-param">-Path</span> <span class="tk-str">"C:\Shares\Finance"</span> <span class="tk-param">-ItemType</span> Directory
+<span class="tk-cmd">New-SmbShare</span> <span class="tk-param">-Name</span> <span class="tk-str">"Finance"</span> <span class="tk-kw">`</span>
+  <span class="tk-param">-Path</span> <span class="tk-str">"C:\Shares\Finance"</span> <span class="tk-kw">`</span>
+  <span class="tk-param">-ChangeAccess</span> <span class="tk-str">"Finance-Team"</span> <span class="tk-kw">`</span>
+  <span class="tk-param">-FullAccess</span> <span class="tk-str">"IT-Admins"</span>
+
+<span class="tk-comment"># List all current shares</span>
+<span class="tk-cmd">Get-SmbShare</span>
+
+<span class="tk-comment"># View share permissions</span>
+<span class="tk-cmd">Get-SmbShareAccess</span> <span class="tk-param">-Name</span> <span class="tk-str">"Finance"</span>
+
+<span class="tk-comment"># View NTFS permissions on folder</span>
+<span class="tk-cmd">Get-Acl</span> <span class="tk-str">"C:\Shares\Finance"</span> | Format-List
+
+<span class="tk-comment"># Set NTFS permission via ACL object</span>
+<span class="tk-var">$acl</span>  = Get-Acl <span class="tk-str">"C:\Shares\Finance"</span>
+<span class="tk-var">$rule</span> = New-Object System.Security.AccessControl.FileSystemAccessRule(<span class="tk-str">"Finance-Team"</span>, <span class="tk-str">"Modify"</span>, <span class="tk-str">"Allow"</span>)
+<span class="tk-var">$acl</span>.SetAccessRule(<span class="tk-var">$rule</span>)
+<span class="tk-cmd">Set-Acl</span> <span class="tk-str">"C:\Shares\Finance"</span> <span class="tk-var">$acl</span>
+
+<span class="tk-comment"># Check active SMB sessions (who is connected)</span>
+<span class="tk-cmd">Get-SmbSession</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Navigation ── -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="btn-row js-reveal">
         <a href="group-policy.html" class="btn btn-ghost">← Group Policy</a>
         <a href="index.html" class="btn btn-primary">Back to Overview →</a>
       </div>
-
     </div>
+  </section>
+
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-logo">🖥️ WS<span style="color:var(--color-accent)">.</span>2025</div>
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-brand">WS<span>.</span>2025</div>
       <p>Windows Server 2025 Learning Platform · Built for Junior Sysadmins</p>
-      <nav class="footer-links">
+      <nav class="footer-nav" aria-label="Footer navigation">
         <a href="index.html">Home</a>
         <a href="networking.html">Networking</a>
         <a href="active-directory.html">Active Directory</a>

@@ -1,173 +1,261 @@
 /**
  * scripts/main.js
- * ═══════════════════════════════════════════════════════
- * GLOBAL JAVASCRIPT — Windows Server 2025 Learning Platform
+ * ════════════════════════════════════════════════════════════
+ * Global JavaScript — WS2025 Learning Platform
  *
  * RESPONSIBILITIES:
- * 1. Load nav.html into every page dynamically
- * 2. Set the active nav link based on current page
- * 3. Handle mobile menu toggle
- * 4. Animate elements on scroll
+ * ─────────────────
+ * 1. injectNav()       — Fetch & inject components/nav.html into every page
+ * 2. setActiveLink()   — Highlight the current page's nav link
+ * 3. initMobileNav()   — Hamburger menu open/close
+ * 4. initTheme()       — Dark/light mode toggle with localStorage persistence
+ * 5. initReveal()      — Scroll-based fade-in animations (IntersectionObserver)
+ * 6. smoothAnchor()    — Smooth scroll for in-page anchor links
  *
- * HOW NAV INJECTION WORKS:
- * Every page has: <div id="nav-placeholder"></div>
- * This script fetches components/nav.html and inserts
- * the HTML into that div on page load.
- *
- * HOW TO USE ON A NEW PAGE:
- * 1. Add <div id="nav-placeholder"></div> at the top of <body>
- * 2. Include this script: <script src="scripts/main.js"></script>
- * 3. Set data-page="your-page-name" in your <body> tag
- * ═══════════════════════════════════════════════════════
+ * DARK MODE SYSTEM:
+ * ─────────────────
+ * Theme is stored in localStorage('ws2025-theme') as "light" or "dark".
+ * On every page load, applyTheme() runs BEFORE the nav is injected so there
+ * is no flash of wrong theme. It sets data-theme="dark" on <html>.
+ * The toggle button (#theme-toggle) in nav.html calls toggleTheme().
+ * OS preference (prefers-color-scheme: dark) is respected on first visit.
+ * ════════════════════════════════════════════════════════════
  */
 
+'use strict';
 
-/* ─────────────────────────────────────────────
-   UTILITY: Resolve relative path to components
-   Handles pages in root OR subdirectories
-   ───────────────────────────────────────────── */
-function getBasePath() {
-  // All pages are in root, so components path is always ./
+/* ──────────────────────────────────────────────────────────────
+   UTILITY: resolve the path prefix for component files.
+   ────────────────────────────────────────────────────────────── */
+function getPrefix() {
   return './';
 }
 
 
-/* ─────────────────────────────────────────────
-   1. LOAD NAV COMPONENT
-   Fetches components/nav.html and injects into
-   #nav-placeholder on every page
-   ───────────────────────────────────────────── */
-async function loadNav() {
-  const placeholder = document.getElementById('nav-placeholder');
-  if (!placeholder) return;
+/* ──────────────────────────────────────────────────────────────
+   4. THEME SYSTEM
+   ────────────────────────────────────────────────────────────── */
+const STORAGE_KEY = 'ws2025-theme';
+
+/**
+ * Read the saved theme.
+ * Falls back to OS preference on first visit.
+ */
+function getSavedTheme() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+/**
+ * Apply a theme to <html> and update the toggle button icon.
+ * Called on page load AND after every toggle.
+ */
+function applyTheme(theme) {
+  const html = document.documentElement;
+
+  if (theme === 'dark') {
+    html.setAttribute('data-theme', 'dark');
+  } else {
+    html.removeAttribute('data-theme');
+  }
+
+  // Update button icon if it exists (nav may not be injected yet on first call)
+  const icon = document.getElementById('theme-icon');
+  if (icon) {
+    icon.textContent   = theme === 'dark' ? '🌙' : '☀️';
+  }
+
+  const btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.setAttribute('title',      theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+}
+
+/**
+ * Toggle between light and dark, persist, and apply.
+ */
+function toggleTheme() {
+  const current = getSavedTheme();
+  const next    = current === 'dark' ? 'light' : 'dark';
+  localStorage.setItem(STORAGE_KEY, next);
+  applyTheme(next);
+}
+
+/**
+ * Wire up the #theme-toggle button (called after nav injection).
+ */
+function initThemeToggle() {
+  const btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+
+  // Re-apply to sync the icon now that the button exists
+  applyTheme(getSavedTheme());
+
+  btn.addEventListener('click', toggleTheme);
+
+  // Also support keyboard (Enter / Space already fire click on buttons)
+  // Support OS theme change at runtime
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    // Only follow OS change if the user hasn't explicitly overridden
+    if (!localStorage.getItem(STORAGE_KEY)) {
+      applyTheme(e.matches ? 'dark' : 'light');
+    }
+  });
+}
+
+
+/* ──────────────────────────────────────────────────────────────
+   1. INJECT NAV
+   Fetch components/nav.html → insert into #nav-root
+   ────────────────────────────────────────────────────────────── */
+async function injectNav() {
+  const root = document.getElementById('nav-root');
+  if (!root) return;
 
   try {
-    const basePath = getBasePath();
-    const response = await fetch(`${basePath}components/nav.html`);
-    const html = await response.text();
-    placeholder.innerHTML = html;
+    const res  = await fetch(`${getPrefix()}components/nav.html`);
+    const html = await res.text();
+    root.innerHTML = html;
 
-    // After nav loads, set active state and init mobile toggle
-    setActiveNavLink();
+    // Run dependents after nav is in the DOM
+    setActiveLink();
     initMobileNav();
+    initThemeToggle();  // Wire theme button now that it exists in DOM
 
   } catch (err) {
-    // Fallback: nav fails gracefully if fetch blocked
-    console.warn('Nav component could not be loaded:', err.message);
-    placeholder.innerHTML = `
-      <nav class="nav">
-        <div class="container flex-between">
-          <a href="index.html" class="nav-logo">
-            <div class="logo-icon">🖥️</div>
-            <span>WS<span class="logo-dot">.</span>2025</span>
+    console.warn('[WS2025] Nav component could not be loaded.', err.message);
+    root.innerHTML = `
+      <nav class="nav" role="navigation">
+        <div class="nav-inner">
+          <a href="index.html" class="nav-brand">
+            <div class="brand-mark">🖥</div>
+            <span>WS<span class="brand-dot">.</span>2025</span>
           </a>
+          <div class="nav-actions">
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+              <span class="theme-toggle-icon" id="theme-icon" aria-hidden="true">☀️</span>
+            </button>
+          </div>
         </div>
       </nav>`;
+    initThemeToggle();
   }
 }
 
 
-/* ─────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────
    2. SET ACTIVE NAV LINK
-   Reads the current filename and adds .active
-   to the matching nav-link element
-   ───────────────────────────────────────────── */
-function setActiveNavLink() {
-  // Get current page filename (e.g. "networking.html")
-  const path = window.location.pathname;
+   ────────────────────────────────────────────────────────────── */
+function setActiveLink() {
+  const path     = window.location.pathname;
   const filename = path.split('/').pop() || 'index.html';
-  // Strip extension to get page name (e.g. "networking")
-  const pageName = filename.replace('.html', '') || 'index';
+  const page     = filename.replace('.html', '') || 'index';
 
-  // Find and activate matching link
-  const navLinks = document.querySelectorAll('.nav-link[data-page]');
-  navLinks.forEach(link => {
-    if (link.getAttribute('data-page') === pageName) {
-      link.classList.add('active');
+  document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+    if (link.dataset.page === page) {
+      link.classList.add('is-active');
       link.setAttribute('aria-current', 'page');
     }
   });
 }
 
 
-/* ─────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────
    3. MOBILE NAV TOGGLE
-   Handles the hamburger menu on small screens
-   ───────────────────────────────────────────── */
+   ────────────────────────────────────────────────────────────── */
 function initMobileNav() {
   const toggle = document.getElementById('nav-toggle');
-  const links  = document.getElementById('nav-links');
-  if (!toggle || !links) return;
+  const menu   = document.getElementById('nav-menu');
+  const icon   = document.getElementById('toggle-icon');
+  if (!toggle || !menu) return;
+
+  function open() {
+    menu.classList.add('is-open');
+    toggle.setAttribute('aria-expanded', 'true');
+    if (icon) icon.textContent = '✕';
+  }
+
+  function close() {
+    menu.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    if (icon) icon.textContent = '☰';
+  }
 
   toggle.addEventListener('click', () => {
-    const isOpen = links.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(isOpen));
-    toggle.textContent = isOpen ? '✕' : '☰';
+    menu.classList.contains('is-open') ? close() : open();
   });
 
-  // Close mobile nav when a link is clicked
-  links.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-      links.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.textContent = '☰';
-    });
+  menu.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', close);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') close();
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.nav')) close();
   });
 }
 
 
-/* ─────────────────────────────────────────────
-   4. SCROLL ANIMATIONS
-   Adds .visible class to .animate-up elements
-   when they enter the viewport
-   ───────────────────────────────────────────── */
-function initScrollAnimations() {
-  const targets = document.querySelectorAll('.animate-up');
-  if (!targets.length) return;
+/* ──────────────────────────────────────────────────────────────
+   5. SCROLL REVEAL ANIMATIONS
+   ────────────────────────────────────────────────────────────── */
+function initReveal() {
+  const targets = document.querySelectorAll('.js-reveal');
+  if (!targets.length || !('IntersectionObserver' in window)) {
+    targets.forEach(el => el.classList.add('is-visible'));
+    return;
+  }
 
-  const observer = new IntersectionObserver((entries) => {
+  const obs = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-        observer.unobserve(entry.target);
+        entry.target.classList.add('is-visible');
+        obs.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-  targets.forEach((el, i) => {
-    // Set initial hidden state
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(18px)';
-    el.style.transition = `opacity 0.5s ease ${i * 0.08}s, transform 0.5s ease ${i * 0.08}s`;
-    observer.observe(el);
+  }, {
+    threshold: 0.08,
+    rootMargin: '0px 0px -32px 0px'
   });
+
+  targets.forEach(el => obs.observe(el));
 }
 
 
-/* ─────────────────────────────────────────────
-   5. SMOOTH ANCHOR SCROLL
-   Handles in-page anchor links smoothly
-   ───────────────────────────────────────────── */
-function initAnchorScroll() {
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', (e) => {
-      const target = document.querySelector(anchor.getAttribute('href'));
+/* ──────────────────────────────────────────────────────────────
+   6. SMOOTH ANCHOR SCROLL
+   ────────────────────────────────────────────────────────────── */
+function smoothAnchor() {
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
       if (!target) return;
       e.preventDefault();
-      const offset = 80; // nav height + buffer
-      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+
+      const navH   = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'), 10) || 62;
+      const top    = target.getBoundingClientRect().top + window.scrollY - navH - 16;
       window.scrollTo({ top, behavior: 'smooth' });
     });
   });
 }
 
 
-/* ─────────────────────────────────────────────
-   INIT — Run everything on DOM ready
-   ───────────────────────────────────────────── */
+/* ──────────────────────────────────────────────────────────────
+   INIT — Apply theme IMMEDIATELY (before nav load) to avoid flash.
+   Then run everything else on DOMContentLoaded.
+   ────────────────────────────────────────────────────────────── */
+
+// ⚡ Run synchronously before any rendering — prevents FOUT (flash of wrong theme)
+applyTheme(getSavedTheme());
+
 document.addEventListener('DOMContentLoaded', async () => {
-  await loadNav();           // Load nav first (async)
-  initScrollAnimations();    // Then set up animations
-  initAnchorScroll();        // Smooth scroll
+  await injectNav();  // Nav first (async) — active link + theme toggle wired inside
+  initReveal();       // Scroll animations
+  smoothAnchor();     // Anchor scroll
 });
+
