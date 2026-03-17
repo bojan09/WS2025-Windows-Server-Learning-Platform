@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<!--
+  group-policy.html — Group Policy Page
+  ═══════════════════════════════════════════════════════
+  COMPONENTS USED:
+  - components/nav.html  → #nav-placeholder (auto-loaded)
+  - styles/main.css      → global styles
+  - scripts/main.js      → nav loader, animations
+  ═══════════════════════════════════════════════════════
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Policy — WS2025</title>
+  <meta name="description" content="Learn Group Policy Objects: LSDOU order, Computer vs User config, common policies and PowerShell management.">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <div id="nav-placeholder"></div>
+
+  <main class="page-content">
+    <div class="container">
+
+      <!-- ── Page Hero ── -->
+      <header class="page-hero animate-up">
+        <div class="page-badge">⚙️ Week 2 · Days 8–9</div>
+        <h1>Group <span class="highlight">Policy</span></h1>
+        <p>Control every PC and user in your domain from one central location. Enforce security, restrict access, deploy software and automate configurations — all without touching individual machines.</p>
+      </header>
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 1: WHAT IS GPO?
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">Fundamentals</span>
+          <h2>What is Group Policy?</h2>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-orange">📋</div>
+              <div class="card-header-text">
+                <h3>The Simple Explanation</h3>
+                <p>Rules that apply automatically across your domain</p>
+              </div>
+            </div>
+            <p>A Group Policy Object (GPO) is a collection of settings. When you link a GPO to an OU, Domain, or Site, every computer and user inside that container automatically receives and applies those settings.</p>
+            <p class="mt-3">You never need to visit individual machines. Create the rule once, link it to the right OU, and it applies everywhere — including to new computers that join the domain.</p>
+            <div class="alert alert-info mt-4">
+              <span class="alert-icon">ℹ️</span>
+              <div class="alert-content">
+                <strong>Refresh cycle</strong>
+                <p>GPOs apply every 90 minutes automatically. Use <code>gpupdate /force</code> to apply immediately.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-world examples -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-green">🌍</div>
+              <div class="card-header-text">
+                <h3>Real-World Use Cases</h3>
+                <p>What sysadmins actually use GPO for every day</p>
+              </div>
+            </div>
+            <ul class="checklist">
+              <li><span class="check-icon">→</span> Enforce minimum password length and complexity</li>
+              <li><span class="check-icon">→</span> Lock accounts after N failed login attempts</li>
+              <li><span class="check-icon">→</span> Force screensaver with password after 10 minutes</li>
+              <li><span class="check-icon">→</span> Show legal login banner before logon</li>
+              <li><span class="check-icon">→</span> Restrict Control Panel for standard users</li>
+              <li><span class="check-icon">→</span> Map network drives automatically on login</li>
+              <li><span class="check-icon">→</span> Deploy software silently to all PCs</li>
+              <li><span class="check-icon">→</span> Disable USB ports (data loss prevention)</li>
+              <li><span class="check-icon">→</span> Configure Windows Update schedule</li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 2: LSDOU
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">Critical Concept</span>
+          <h2>LSDOU — The Application Order</h2>
+          <p>GPOs are applied in a specific order. The last one applied wins — this is how conflicts are resolved.</p>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <div class="card">
+            <h4 class="mb-4">The LSDOU Order</h4>
+            <div class="flow">
+              <div class="flow-step">
+                <span class="flow-num" style="background:var(--color-text-3); color:#fff;">L</span>
+                <div>
+                  <strong>Local Policy</strong>
+                  <div class="text-faint" style="font-size:0.8rem">Settings stored on the individual PC. Applied first, lowest priority.</div>
+                </div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">S</span>
+                <div>
+                  <strong>Site Policy</strong>
+                  <div class="text-faint" style="font-size:0.8rem">Based on physical network location. Rarely used in small environments.</div>
+                </div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-orange">D</span>
+                <div>
+                  <strong>Domain Policy</strong>
+                  <div class="text-faint" style="font-size:0.8rem">Applies to the entire domain. Use for company-wide rules like password policy.</div>
+                </div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-green">OU</span>
+                <div>
+                  <strong>OU Policy</strong>
+                  <div class="text-faint" style="font-size:0.8rem">Most specific. Applied last — overrides all above. Use for department-specific rules.</div>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-warn mt-4">
+              <span class="alert-icon">⚠️</span>
+              <div class="alert-content">
+                <strong>Remember</strong>
+                <p>OU-level GPOs always win. Never apply destructive settings at Domain level — use OUs for specific restrictions.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Computer vs User Config -->
+          <div class="card">
+            <h4 class="mb-4">Computer vs User Configuration</h4>
+            <p class="mb-4">Every GPO has two sections. Knowing which one to use is critical.</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Computer Config</th>
+                    <th>User Config</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Applied at <strong>startup</strong></td>
+                    <td>Applied at <strong>login</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Regardless of who logs in</td>
+                    <td>Regardless of which PC</td>
+                  </tr>
+                  <tr>
+                    <td>Firewall rules</td>
+                    <td>Desktop wallpaper</td>
+                  </tr>
+                  <tr>
+                    <td>Windows Update settings</td>
+                    <td>Control Panel access</td>
+                  </tr>
+                  <tr>
+                    <td>Software installation</td>
+                    <td>Map network drives</td>
+                  </tr>
+                  <tr>
+                    <td>Startup scripts</td>
+                    <td>Logon/logoff scripts</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert alert-tip mt-4">
+              <span class="alert-icon">💡</span>
+              <div class="alert-content">
+                <p>If a setting should follow the <em>machine</em> → Computer Config.<br>If it should follow the <em>user</em> → User Config.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 3: COMMON GPO LAB
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">Hands-On</span>
+          <h2>Three GPOs Every Sysadmin Creates</h2>
+        </div>
+
+        <div class="grid-3 animate-up anim-delay-1">
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-red">🔐</div>
+              <div class="card-header-text">
+                <h3>Password Policy</h3>
+                <p>Link to: Domain level</p>
+              </div>
+            </div>
+            <p>Path in GPO Editor:</p>
+            <div class="code-block mt-3">
+<span class="c-comment">Computer Config → Policies →
+Windows Settings → Security Settings
+→ Account Policies → Password Policy</span>
+            </div>
+            <ul class="checklist mt-4">
+              <li><span class="check-icon">→</span> Minimum length: <strong>10 characters</strong></li>
+              <li><span class="check-icon">→</span> Complexity: <strong>Enabled</strong></li>
+              <li><span class="check-icon">→</span> Maximum age: <strong>90 days</strong></li>
+              <li><span class="check-icon">→</span> Lockout: <strong>5 attempts</strong></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-orange">🖥️</div>
+              <div class="card-header-text">
+                <h3>Screensaver Lock</h3>
+                <p>Link to: Domain level</p>
+              </div>
+            </div>
+            <p>Path in GPO Editor:</p>
+            <div class="code-block mt-3">
+<span class="c-comment">User Config → Policies → Admin Templates
+→ Control Panel → Personalization</span>
+            </div>
+            <ul class="checklist mt-4">
+              <li><span class="check-icon">→</span> Enable screen saver: <strong>Enabled</strong></li>
+              <li><span class="check-icon">→</span> Screen saver timeout: <strong>600 seconds</strong></li>
+              <li><span class="check-icon">→</span> Password protect: <strong>Enabled</strong></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-purple">⛔</div>
+              <div class="card-header-text">
+                <h3>Restrict Control Panel</h3>
+                <p>Link to: HR OU only</p>
+              </div>
+            </div>
+            <p>Path in GPO Editor:</p>
+            <div class="code-block mt-3">
+<span class="c-comment">User Config → Policies → Admin Templates
+→ Control Panel</span>
+            </div>
+            <ul class="checklist mt-4">
+              <li><span class="check-icon">→</span> Prohibit access to Control Panel: <strong>Enabled</strong></li>
+              <li><span class="check-icon">→</span> Linked to HR OU <strong>only</strong></li>
+              <li><span class="check-icon">→</span> IT staff unaffected (different OU)</li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 4: POWERSHELL
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap animate-up">
+        <div class="section-header">
+          <span class="section-eyebrow">PowerShell</span>
+          <h2>GPO Management Commands</h2>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+          <div class="code-wrap">
+            <div class="code-label"><span class="dot"></span>Creating &amp; Linking GPOs</div>
+            <div class="code-block">
+<span class="c-comment"># Create a new GPO</span>
+<span class="c-cmd">New-GPO</span> <span class="c-param">-Name</span> <span class="c-str">"HR-Restrictions"</span>
+
+<span class="c-comment"># Link GPO to an OU</span>
+<span class="c-cmd">New-GPLink</span> <span class="c-param">-Name</span> <span class="c-str">"HR-Restrictions"</span> <span class="c-kw">`</span>
+  <span class="c-param">-Target</span> <span class="c-str">"OU=HR,DC=lab,DC=local"</span>
+
+<span class="c-comment"># List all GPOs in domain</span>
+<span class="c-cmd">Get-GPO</span> <span class="c-param">-All</span> | Select DisplayName, GpoStatus
+
+<span class="c-comment"># View GPO links on an OU</span>
+<span class="c-cmd">Get-GPLink</span> <span class="c-param">-Target</span> <span class="c-str">"OU=HR,DC=lab,DC=local"</span>
+
+<span class="c-comment"># Force GPO update immediately</span>
+<span class="c-cmd">gpupdate /force</span>
+
+<span class="c-comment"># View applied GPOs on this machine</span>
+<span class="c-cmd">gpresult /r</span>
+            </div>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-label"><span class="dot"></span>Reporting &amp; Troubleshooting</div>
+            <div class="code-block">
+<span class="c-comment"># Generate HTML report for a GPO</span>
+<span class="c-cmd">Get-GPOReport</span> <span class="c-param">-Name</span> <span class="c-str">"Password-Policy"</span> <span class="c-kw">`</span>
+  <span class="c-param">-ReportType</span> HTML <span class="c-param">-Path</span> <span class="c-str">"C:\gpo-report.html"</span>
+
+<span class="c-comment"># Force remote GPO update</span>
+<span class="c-cmd">Invoke-GPUpdate</span> <span class="c-param">-Computer</span> <span class="c-str">"SRV-LAB01"</span> <span class="c-param">-Force</span>
+
+<span class="c-comment"># Check who a GPO applies to</span>
+<span class="c-cmd">Get-GPPermission</span> <span class="c-param">-Name</span> <span class="c-str">"HR-Restrictions"</span> <span class="c-param">-All</span>
+
+<span class="c-comment"># Disable a GPO without deleting it</span>
+<span class="c-cmd">Set-GPO</span> <span class="c-param">-Name</span> <span class="c-str">"HR-Restrictions"</span> <span class="c-kw">`</span>
+  <span class="c-param">-GpoStatus</span> AllSettingsDisabled
+
+<span class="c-comment"># Backup all GPOs</span>
+<span class="c-cmd">Backup-GPO</span> <span class="c-param">-All</span> <span class="c-param">-Path</span> <span class="c-str">"C:\GPO-Backup"</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Navigation Buttons ── -->
+      <div class="btn-group animate-up">
+        <a href="active-directory.html" class="btn btn-ghost">← Active Directory</a>
+        <a href="file-services.html" class="btn btn-primary">Next: File Services →</a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-logo">🖥️ WS<span style="color:var(--color-accent)">.</span>2025</div>
+      <p>Windows Server 2025 Learning Platform · Built for Junior Sysadmins</p>
+      <nav class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="networking.html">Networking</a>
+        <a href="active-directory.html">Active Directory</a>
+        <a href="group-policy.html">Group Policy</a>
+        <a href="file-services.html">File Services</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="scripts/main.js"></script>
+</body>
+</html>

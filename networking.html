@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<!--
+  networking.html — Networking Fundamentals Page
+  ═══════════════════════════════════════════════════════
+  COMPONENTS USED:
+  - components/nav.html  → #nav-placeholder (auto-loaded)
+  - styles/main.css      → global styles
+  - scripts/main.js      → nav loader, animations
+  ═══════════════════════════════════════════════════════
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Networking — WS2025</title>
+  <meta name="description" content="Learn networking fundamentals for Windows Server: IP addressing, DNS, DHCP, subnets and troubleshooting.">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <div id="nav-placeholder"></div>
+
+  <main class="page-content">
+    <div class="container">
+
+      <!-- ── Page Hero ── -->
+      <header class="page-hero animate-up">
+        <div class="page-badge">🌐 Week 1 · Days 1–2</div>
+        <h1>Networking <span class="highlight">Fundamentals</span></h1>
+        <p>The foundation of everything in Windows Server. Understand how devices communicate, how names resolve to IPs, and how addresses are assigned automatically.</p>
+      </header>
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 1: CORE CONCEPTS
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">Core Concepts</span>
+          <h2>The Four Things You Must Know</h2>
+          <p>Every network issue you will ever troubleshoot comes back to one of these four things.</p>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <!-- IP Address Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-blue">📍</div>
+              <div class="card-header-text">
+                <h3>IP Address</h3>
+                <p>The unique identifier of every device</p>
+              </div>
+            </div>
+            <p>Every device on a network — server, PC, phone, printer — has an IP address. Think of it as a postal address. Without one, no one can send you data and you cannot send data to anyone.</p>
+            <div class="alert alert-info mt-4">
+              <span class="alert-icon">💡</span>
+              <div class="alert-content">
+                <strong>Rule to remember</strong>
+                <p>Servers must always have a <strong>static (fixed)</strong> IP. Clients can use automatic (DHCP).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subnet Mask Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-orange">🗺️</div>
+              <div class="card-header-text">
+                <h3>Subnet Mask</h3>
+                <p>Defines the boundary of your network</p>
+              </div>
+            </div>
+            <p>The subnet mask tells a device which other IPs are on the same local network (and can be reached directly) vs. which ones require going through the gateway.</p>
+            <div class="table-wrap mt-4">
+              <table class="data-table">
+                <thead><tr><th>Notation</th><th>Subnet Mask</th><th>Hosts</th></tr></thead>
+                <tbody>
+                  <tr><td><code>/24</code></td><td>255.255.255.0</td><td>254 hosts</td></tr>
+                  <tr><td><code>/16</code></td><td>255.255.0.0</td><td>65,534 hosts</td></tr>
+                  <tr><td><code>/8</code></td><td>255.0.0.0</td><td>16M hosts</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Default Gateway Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-green">🚪</div>
+              <div class="card-header-text">
+                <h3>Default Gateway</h3>
+                <p>Your exit door to the rest of the world</p>
+              </div>
+            </div>
+            <p>When a device needs to communicate with something outside its local network (like the internet), it sends the data to the Default Gateway — usually your router. Without it, you can talk to local devices but nothing outside.</p>
+            <div class="alert alert-warn mt-4">
+              <span class="alert-icon">⚠️</span>
+              <div class="alert-content">
+                <strong>Common mistake</strong>
+                <p>Setting the gateway to the server's own IP. The gateway must be your <em>router's</em> IP.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- DNS Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon icon-purple">📖</div>
+              <div class="card-header-text">
+                <h3>DNS Server</h3>
+                <p>The phone book of the internet</p>
+              </div>
+            </div>
+            <p>DNS translates human-friendly names like <code>server01.lab.local</code> into IP addresses machines understand. Without DNS, you would have to memorise the IP of every server, website and service.</p>
+            <div class="alert alert-tip mt-4">
+              <span class="alert-icon">✅</span>
+              <div class="alert-content">
+                <p>Active Directory relies entirely on DNS. If DNS breaks, users cannot log in to the domain.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 2: DNS RESOLUTION FLOW
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">Visual Diagram</span>
+          <h2>How DNS Resolution Works</h2>
+          <p>Step by step — what happens when you type a server name.</p>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <!-- Flow Diagram -->
+          <div class="card">
+            <h4 class="mb-4">DNS Resolution — Step by Step</h4>
+            <div class="flow">
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">1</span>
+                <div><strong>User types:</strong> <code>server01.lab.local</code> in browser</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">2</span>
+                <div>PC checks its <strong>local DNS cache</strong> first</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">3</span>
+                <div>Not found → asks <strong>DNS Server</strong> (192.168.183.2)</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">4</span>
+                <div>DNS Server checks <strong>zone: lab.local</strong></div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-green">✓</span>
+                <div>Returns: <code>server01 = 192.168.183.10</code></div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-green">✓</span>
+                <div>PC connects <strong>directly</strong> to 192.168.183.10</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DNS Record Types Table -->
+          <div class="card">
+            <h4 class="mb-4">DNS Record Types</h4>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Record</th><th>Purpose</th><th>Example</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge badge-blue">A</span></td>
+                    <td>Hostname → IPv4 address</td>
+                    <td class="font-mono text-faint" style="font-size:0.72rem">server01 → 192.168.183.10</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-green">PTR</span></td>
+                    <td>IP → Hostname (reverse)</td>
+                    <td class="font-mono text-faint" style="font-size:0.72rem">.10 → server01</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-orange">CNAME</span></td>
+                    <td>Alias for another name</td>
+                    <td class="font-mono text-faint" style="font-size:0.72rem">www → server01</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-purple">MX</span></td>
+                    <td>Mail server for domain</td>
+                    <td class="font-mono text-faint" style="font-size:0.72rem">lab.local → mail</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-red">NS</span></td>
+                    <td>DNS server for domain</td>
+                    <td class="font-mono text-faint" style="font-size:0.72rem">lab.local nameserver</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert alert-tip mt-4">
+              <span class="alert-icon">✅</span>
+              <div class="alert-content">
+                <p>When you add a new server, always create an <strong>A record</strong> in DNS so other machines can find it by name.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 3: DHCP DORA PROCESS
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">DHCP</span>
+          <h2>How Devices Get Their IP — The DORA Process</h2>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <!-- DORA Flow -->
+          <div class="card">
+            <h4 class="mb-4">DORA — The 4-Step Handshake</h4>
+            <div class="flow">
+              <div class="flow-step">
+                <span class="flow-num flow-num-orange">D</span>
+                <div>
+                  <strong>Discover</strong> — Client broadcasts:<br>
+                  <span class="text-faint" style="font-size:0.8rem">"I just connected! Does anyone have an IP for me?"</span>
+                </div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-orange">O</span>
+                <div>
+                  <strong>Offer</strong> — DHCP Server responds:<br>
+                  <span class="text-faint" style="font-size:0.8rem">"Yes! I offer you 192.168.183.150 for 8 days."</span>
+                </div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-orange">R</span>
+                <div>
+                  <strong>Request</strong> — Client says:<br>
+                  <span class="text-faint" style="font-size:0.8rem">"I accept 192.168.183.150. Please confirm."</span>
+                </div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-green">A</span>
+                <div>
+                  <strong>Acknowledge</strong> — Server confirms:<br>
+                  <span class="text-faint" style="font-size:0.8rem">"Confirmed! IP + Mask + Gateway + DNS sent."</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DHCP Info -->
+          <div class="card">
+            <h4 class="mb-4">DHCP Scope Configuration</h4>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Setting</th><th>Lab Value</th></tr></thead>
+                <tbody>
+                  <tr><td>Scope Name</td><td>LAB-Scope</td></tr>
+                  <tr><td>Start Range</td><td>192.168.183.100</td></tr>
+                  <tr><td>End Range</td><td>192.168.183.200</td></tr>
+                  <tr><td>Exclusions</td><td>.100 – .110 (static devices)</td></tr>
+                  <tr><td>Lease Duration</td><td>8 days</td></tr>
+                  <tr><td>Default Gateway</td><td>192.168.183.2</td></tr>
+                  <tr><td>DNS Server</td><td>192.168.183.10</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert alert-warn mt-4">
+              <span class="alert-icon">⚠️</span>
+              <div class="alert-content">
+                <strong>Servers &amp; printers</strong>
+                <p>Should NEVER use DHCP. Always set static IPs for these and exclude their IPs from the scope.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 4: TROUBLESHOOTING
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">Troubleshooting</span>
+          <h2>Network Diagnostic Commands</h2>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <div class="card">
+            <h4 class="mb-4">Step-by-Step Ping Test</h4>
+            <p class="mb-4">Always test in this order to isolate exactly where connectivity breaks:</p>
+            <div class="flow">
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">1</span>
+                <div><code>ping 192.168.183.10</code> — Can I reach myself? (loopback)</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">2</span>
+                <div><code>ping 192.168.183.2</code> — Can I reach my gateway?</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">3</span>
+                <div><code>ping 8.8.8.8</code> — Can I reach the internet by IP?</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">4</span>
+                <div><code>ping google.com</code> — Is DNS resolving names correctly?</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4 class="mb-4">PowerShell Commands</h4>
+            <div class="code-wrap">
+              <div class="code-label"><span class="dot"></span>PowerShell</div>
+              <div class="code-block">
+<span class="c-comment"># View full IP configuration</span>
+<span class="c-cmd">ipconfig /all</span>
+
+<span class="c-comment"># Clear DNS cache (fixes stale records)</span>
+<span class="c-cmd">ipconfig /flushdns</span>
+
+<span class="c-comment"># Test connection + port</span>
+<span class="c-cmd">Test-NetConnection</span> <span class="c-param">-ComputerName</span> <span class="c-str">"SRV-LAB01"</span> <span class="c-param">-Port</span> 3389
+
+<span class="c-comment"># DNS resolution (modern cmdlet)</span>
+<span class="c-cmd">Resolve-DnsName</span> <span class="c-str">"server01.lab.local"</span>
+
+<span class="c-comment"># Trace route (shows each hop)</span>
+<span class="c-cmd">Test-NetConnection</span> <span class="c-str">"google.com"</span> <span class="c-param">-TraceRoute</span>
+
+<span class="c-comment"># Set static IP</span>
+<span class="c-cmd">New-NetIPAddress</span> <span class="c-param">-InterfaceAlias</span> <span class="c-str">"Ethernet0"</span> <span class="c-param">-IPAddress</span> <span class="c-str">"192.168.183.10"</span> <span class="c-param">-PrefixLength</span> 24 <span class="c-param">-DefaultGateway</span> <span class="c-str">"192.168.183.2"</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── Navigation Buttons (from buttons.html component) ── -->
+      <div class="btn-group animate-up">
+        <a href="index.html" class="btn btn-ghost">← Back to Overview</a>
+        <a href="active-directory.html" class="btn btn-primary">Next: Active Directory →</a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-logo">🖥️ WS<span style="color:var(--color-accent)">.</span>2025</div>
+      <p>Windows Server 2025 Learning Platform · Built for Junior Sysadmins</p>
+      <nav class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="networking.html">Networking</a>
+        <a href="active-directory.html">Active Directory</a>
+        <a href="group-policy.html">Group Policy</a>
+        <a href="file-services.html">File Services</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="scripts/main.js"></script>
+</body>
+</html>

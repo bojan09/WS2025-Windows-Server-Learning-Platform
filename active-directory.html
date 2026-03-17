@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!--
+  active-directory.html — Active Directory Page
+  ═══════════════════════════════════════════════════════
+  COMPONENTS USED:
+  - components/nav.html  → #nav-placeholder (auto-loaded)
+  - styles/main.css      → global styles
+  - scripts/main.js      → nav loader, animations
+  ═══════════════════════════════════════════════════════
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Active Directory — WS2025</title>
+  <meta name="description" content="Learn Active Directory Domain Services: Domain Controllers, OUs, Users, Groups and authentication.">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <div id="nav-placeholder"></div>
+
+  <main class="page-content">
+    <div class="container">
+
+      <!-- ── Page Hero ── -->
+      <header class="page-hero animate-up">
+        <div class="page-badge">🏢 Week 1 · Days 3–4</div>
+        <h1>Active <span class="highlight">Directory</span></h1>
+        <p>The heart of every Windows enterprise network. Learn how one server manages every user, computer, and policy in your organisation from a single central location.</p>
+      </header>
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 1: WHAT IS AD?
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">The Concept</span>
+          <h2>What is Active Directory?</h2>
+          <p>Before vs. After — why every company with more than a handful of PCs needs AD.</p>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <!-- Without AD -->
+          <div class="card">
+            <div style="display:flex; align-items:center; gap:.75rem; margin-bottom:1rem;">
+              <span style="font-size:1.5rem">❌</span>
+              <h3 class="text-red">Without Active Directory</h3>
+            </div>
+            <ul class="checklist">
+              <li><span class="check-icon">✗</span> Each PC manages its own user accounts separately</li>
+              <li><span class="check-icon">✗</span> New employee needs accounts created on every single machine</li>
+              <li><span class="check-icon">✗</span> Employee leaves — must delete account from 50+ machines manually</li>
+              <li><span class="check-icon">✗</span> No central password policy</li>
+              <li><span class="check-icon">✗</span> No way to enforce security settings company-wide</li>
+            </ul>
+          </div>
+
+          <!-- With AD -->
+          <div class="card" style="border-color: rgba(0,230,118,0.3);">
+            <div style="display:flex; align-items:center; gap:.75rem; margin-bottom:1rem;">
+              <span style="font-size:1.5rem">✅</span>
+              <h3 class="text-green">With Active Directory</h3>
+            </div>
+            <ul class="checklist">
+              <li><span class="check-icon">✓</span> Create a user <strong>once</strong> — works on every PC in the domain</li>
+              <li><span class="check-icon">✓</span> Disable one account — employee loses all access instantly</li>
+              <li><span class="check-icon">✓</span> Enforce password rules, screensavers, restrictions company-wide</li>
+              <li><span class="check-icon">✓</span> Every login, change and policy tracked in one place</li>
+              <li><span class="check-icon">✓</span> Scale from 10 to 10,000 users without changing the approach</li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 2: AUTHENTICATION FLOW
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">Visual Diagram</span>
+          <h2>How Login Authentication Works</h2>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <div class="card">
+            <h4 class="mb-4">Domain Login — Step by Step</h4>
+            <div class="flow">
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">1</span>
+                <div>User types <code>LAB\j.smith</code> and password at PC</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">2</span>
+                <div>PC uses <strong>DNS</strong> to find the Domain Controller</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">3</span>
+                <div>Credentials sent to DC via <strong>Kerberos</strong> protocol (port 88)</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">4</span>
+                <div>DC checks the <strong>Active Directory database</strong></div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-blue">5</span>
+                <div>DC checks all <strong>group memberships</strong> for the user</div>
+              </div>
+              <div class="flow-connector"></div>
+              <div class="flow-step">
+                <span class="flow-num flow-num-green">✓</span>
+                <div>Login granted + <strong>Group Policy applied</strong> to the session</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Key Terms -->
+          <div class="card">
+            <h4 class="mb-4">Key Active Directory Terms</h4>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Term</th><th>What It Means</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge badge-blue">Domain</span></td>
+                    <td>The administrative boundary — e.g. <code>lab.local</code></td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-blue">DC</span></td>
+                    <td>Domain Controller — the server running AD</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-green">OU</span></td>
+                    <td>Organisational Unit — folder to organise AD objects</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-green">User</span></td>
+                    <td>An account for a person to log in with</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-orange">Group</span></td>
+                    <td>Collection of users — used to assign permissions</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-orange">GPO</span></td>
+                    <td>Group Policy Object — rules applied to OUs</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-purple">DSRM</span></td>
+                    <td>Directory Services Restore Mode — AD recovery password</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-red">Forest</span></td>
+                    <td>Top-level container holding one or more domains</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 3: OU STRUCTURE
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap">
+        <div class="section-header animate-up">
+          <span class="section-eyebrow">Organisation</span>
+          <h2>Organisational Units — Structuring Your Domain</h2>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <div class="card">
+            <h4 class="mb-4">Example OU Structure</h4>
+            <div class="arch-diagram">  lab.local  (Domain root)
+  │
+  ├── IT
+  │   ├── j.smith     (John Smith — IT Admin)
+  │   ├── a.jones     (Alice Jones — Helpdesk)
+  │   └── [Security Group: IT-Admins]
+  │
+  ├── HR
+  │   ├── s.brown     (Sarah Brown — HR Manager)
+  │   └── [Security Group: HR-Team]
+  │
+  ├── Finance
+  │   ├── m.taylor    (Mike Taylor — Accountant)
+  │   └── [Security Group: Finance-Team]
+  │
+  ├── Management
+  │   └── l.wilson    (Lisa Wilson — Director)
+  │
+  └── Servers
+      └── SRV-LAB01$  (Domain Controller computer object)</div>
+            <div class="alert alert-warn mt-4">
+              <span class="alert-icon">⚠️</span>
+              <div class="alert-content">
+                <strong>Never use the default Users folder</strong>
+                <p>Always create users inside proper OUs. The default Users container cannot have GPOs applied to it.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group Types -->
+          <div class="card">
+            <h4 class="mb-4">Security Group Types</h4>
+            <p class="mb-4">Groups are how you control access to resources. Never assign permissions to individual users — always use groups.</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Type</th><th>Used For</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge badge-blue">Security</span></td>
+                    <td>Assign permissions to folders, printers, etc.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-green">Distribution</span></td>
+                    <td>Email lists only — cannot control access</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-orange">Domain Local</span></td>
+                    <td>Permissions within the same domain</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-orange">Global</span></td>
+                    <td>Organise users from the same domain</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-purple">Universal</span></td>
+                    <td>Cross-domain access in multi-domain forests</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert alert-tip mt-4">
+              <span class="alert-icon">💡</span>
+              <div class="alert-content">
+                <p>For most environments, use <strong>Global Security Groups</strong>. One group per department, one group per resource.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- ═══════════════════════════════════════════════
+           SECTION 4: POWERSHELL
+           ═══════════════════════════════════════════════ -->
+      <section class="section-gap animate-up">
+        <div class="section-header">
+          <span class="section-eyebrow">PowerShell</span>
+          <h2>Essential AD Commands</h2>
+        </div>
+
+        <div class="grid-2 animate-up anim-delay-1">
+
+          <div class="code-wrap">
+            <div class="code-label"><span class="dot"></span>User Management</div>
+            <div class="code-block">
+<span class="c-comment"># Create a new user</span>
+<span class="c-cmd">New-ADUser</span> <span class="c-param">-Name</span> <span class="c-str">"John Smith"</span> <span class="c-kw">`</span>
+  <span class="c-param">-SamAccountName</span> <span class="c-str">"j.smith"</span> <span class="c-kw">`</span>
+  <span class="c-param">-Path</span> <span class="c-str">"OU=IT,DC=lab,DC=local"</span> <span class="c-kw">`</span>
+  <span class="c-param">-AccountPassword</span> (ConvertTo-SecureString <span class="c-str">"Pass@123!"</span> <span class="c-param">-AsPlainText</span> <span class="c-param">-Force</span>) <span class="c-kw">`</span>
+  <span class="c-param">-Enabled</span> <span class="c-kw">$true</span>
+
+<span class="c-comment"># Disable an account (employee leaves)</span>
+<span class="c-cmd">Disable-ADAccount</span> <span class="c-param">-Identity</span> <span class="c-str">"j.smith"</span>
+
+<span class="c-comment"># Reset password</span>
+<span class="c-cmd">Set-ADAccountPassword</span> <span class="c-param">-Identity</span> <span class="c-str">"j.smith"</span> <span class="c-param">-Reset</span> <span class="c-kw">`</span>
+  <span class="c-param">-NewPassword</span> (ConvertTo-SecureString <span class="c-str">"NewPass@123!"</span> <span class="c-param">-AsPlainText</span> <span class="c-param">-Force</span>)
+
+<span class="c-comment"># Unlock locked account</span>
+<span class="c-cmd">Unlock-ADAccount</span> <span class="c-param">-Identity</span> <span class="c-str">"j.smith"</span>
+
+<span class="c-comment"># Get all users in an OU</span>
+<span class="c-cmd">Get-ADUser</span> <span class="c-param">-Filter</span> * <span class="c-param">-SearchBase</span> <span class="c-str">"OU=IT,DC=lab,DC=local"</span>
+            </div>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-label"><span class="dot"></span>OUs &amp; Groups</div>
+            <div class="code-block">
+<span class="c-comment"># Create an Organisational Unit</span>
+<span class="c-cmd">New-ADOrganizationalUnit</span> <span class="c-param">-Name</span> <span class="c-str">"IT"</span> <span class="c-param">-Path</span> <span class="c-str">"DC=lab,DC=local"</span>
+
+<span class="c-comment"># Create a Security Group</span>
+<span class="c-cmd">New-ADGroup</span> <span class="c-param">-Name</span> <span class="c-str">"IT-Admins"</span> <span class="c-kw">`</span>
+  <span class="c-param">-GroupScope</span> Global <span class="c-kw">`</span>
+  <span class="c-param">-Path</span> <span class="c-str">"OU=IT,DC=lab,DC=local"</span>
+
+<span class="c-comment"># Add user to group</span>
+<span class="c-cmd">Add-ADGroupMember</span> <span class="c-param">-Identity</span> <span class="c-str">"IT-Admins"</span> <span class="c-param">-Members</span> <span class="c-str">"j.smith"</span>
+
+<span class="c-comment"># Find inactive users (not logged in 90 days)</span>
+<span class="c-var">$cutoff</span> = (Get-Date).AddDays(-90)
+<span class="c-cmd">Get-ADUser</span> <span class="c-param">-Filter</span> {LastLogonDate <span class="c-param">-lt</span> <span class="c-var">$cutoff</span>} <span class="c-kw">`</span>
+  <span class="c-param">-Properties</span> LastLogonDate | Select Name, LastLogonDate
+
+<span class="c-comment"># Export all users to CSV</span>
+<span class="c-cmd">Get-ADUser</span> <span class="c-param">-Filter</span> * | Export-Csv <span class="c-str">C:\users.csv</span> <span class="c-param">-NoTypeInformation</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── Navigation Buttons ── -->
+      <div class="btn-group animate-up">
+        <a href="networking.html" class="btn btn-ghost">← Networking</a>
+        <a href="group-policy.html" class="btn btn-primary">Next: Group Policy →</a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-logo">🖥️ WS<span style="color:var(--color-accent)">.</span>2025</div>
+      <p>Windows Server 2025 Learning Platform · Built for Junior Sysadmins</p>
+      <nav class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="networking.html">Networking</a>
+        <a href="active-directory.html">Active Directory</a>
+        <a href="group-policy.html">Group Policy</a>
+        <a href="file-services.html">File Services</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="scripts/main.js"></script>
+</body>
+</html>

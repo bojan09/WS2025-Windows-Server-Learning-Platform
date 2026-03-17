@@ -1,0 +1,86 @@
+<!--
+  components/nav.html
+  ═══════════════════════════════════════════════════════
+  REUSABLE NAVIGATION COMPONENT
+  
+  HOW TO INCLUDE IN EVERY PAGE:
+  This file is loaded dynamically via JavaScript (main.js).
+  The script fetches this HTML and injects it into:
+    <div id="nav-placeholder"></div>
+  
+  ACTIVE STATE:
+  After the nav loads, main.js reads the current page URL
+  and adds the class "active" to the matching nav-link.
+  You do NOT need to manually set active states.
+  
+  HOW TO ADD A NEW PAGE:
+  1. Add a new <a> tag inside .nav-links
+  2. Match the href to your new .html file name
+  3. The active state is handled automatically
+  ═══════════════════════════════════════════════════════
+-->
+
+<!-- ── Navigation Bar ── -->
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="container">
+
+    <!-- Logo -->
+    <a href="index.html" class="nav-logo" aria-label="Windows Server 2025 Home">
+      <div class="logo-icon" aria-hidden="true">🖥️</div>
+      <span>WS<span class="logo-dot">.</span>2025</span>
+    </a>
+
+    <!-- Desktop Nav Links -->
+    <ul class="nav-links" id="nav-links" role="list">
+
+      <li>
+        <a href="index.html" class="nav-link" data-page="index">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          Overview
+        </a>
+      </li>
+
+      <li>
+        <a href="networking.html" class="nav-link" data-page="networking">
+          <span class="nav-icon" aria-hidden="true">🌐</span>
+          Networking
+        </a>
+      </li>
+
+      <li>
+        <a href="active-directory.html" class="nav-link" data-page="active-directory">
+          <span class="nav-icon" aria-hidden="true">🏢</span>
+          Active Directory
+        </a>
+      </li>
+
+      <li>
+        <a href="group-policy.html" class="nav-link" data-page="group-policy">
+          <span class="nav-icon" aria-hidden="true">⚙️</span>
+          Group Policy
+        </a>
+      </li>
+
+      <li>
+        <a href="file-services.html" class="nav-link" data-page="file-services">
+          <span class="nav-icon" aria-hidden="true">📂</span>
+          File Services
+        </a>
+      </li>
+
+    </ul>
+
+    <!-- Mobile Toggle Button -->
+    <button
+      class="nav-toggle"
+      id="nav-toggle"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="nav-links"
+    >
+      ☰
+    </button>
+
+  </div>
+</nav>
+<!-- ── End Navigation Bar ── -->
